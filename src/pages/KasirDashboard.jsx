@@ -6,15 +6,20 @@ import {
   CreditCard,
   Eye,
   FileText,
+  ImagePlus,
   LayoutDashboard,
+  Minus,
   Package,
+  Plus,
   Scale,
   Scissors,
+  ShoppingCart,
   Trash2,
   X,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { calculateJewelryPrice, formatGram, formatRupiah } from '../data/seedData';
+import { calculateCutPrice, calculateJewelryPrice, formatGram, formatRupiah } from '../data/seedData';
+import { compressImageFile, getDefaultPhotoForCategory } from '../utils/imageUtils';
 import BentoShell from '../components/BentoShell';
 import KpiMiniCard from '../components/KpiMiniCard';
 import ReceiptModal from '../components/ReceiptModal';
@@ -25,11 +30,13 @@ export default function KasirDashboard() {
     summary,
     session,
     potongStages,
+    notify,
     saveCatalogItem,
     deleteCatalogItem,
     verifyOrder,
     recalculatePotongOrder,
     updatePotongStage,
+    createWalkInOrder,
   } = useStore();
 
   const [activeNav, setActiveNav] = useState('overview');
@@ -45,6 +52,12 @@ export default function KasirDashboard() {
   const [calcRate, setCalcRate] = useState('35');
   const [calcStock, setCalcStock] = useState('5');
   const [calcBisaDipotong, setCalcBisaDipotong] = useState(false);
+  const [calcPhoto, setCalcPhoto] = useState('/images/jewelry/glg-03.jpg');
+
+  // Kasir POS Walk-in State
+  const [posItems, setPosItems] = useState([]);
+  const [posCustomerName, setPosCustomerName] = useState('Pelanggan Walk-in');
+  const [posPaymentMethod, setPosPaymentMethod] = useState('Tunai');
 
   // Input potongan aktual per order
   const [cutDrafts, setCutDrafts] = useState({});
@@ -61,6 +74,7 @@ export default function KasirDashboard() {
       setCalcRate('30');
       setCalcStock('5');
       setCalcBisaDipotong(true);
+      setCalcPhoto(getDefaultPhotoForCategory('KALUNG'));
       return;
     }
     const found = data.catalog.find((i) => i.sku === skuVal);
@@ -71,7 +85,21 @@ export default function KasirDashboard() {
       setCalcRate(String(found.rate));
       setCalcStock(String(found.stock));
       setCalcBisaDipotong(Boolean(found.bisaDipotong));
+      setCalcPhoto(found.photo || getDefaultPhotoForCategory(found.category));
     }
+  };
+
+  const handleSkuPhotoChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImageFile(file, { maxSize: 600, quality: 0.75 });
+      setCalcPhoto(compressed);
+      notify('Foto Produk Siap', 'Foto berhasil dikompresi. Klik Simpan ke Katalog untuk menerapkan.', 'info');
+    } catch (err) {
+      notify('Gagal Memuat Foto', err?.message || 'Format gambar tidak didukung.', 'warning');
+    }
+    e.target.value = '';
   };
 
   const canCategoryCut = calcCategory === 'KALUNG' || calcCategory === 'GELANG';
@@ -91,9 +119,97 @@ export default function KasirDashboard() {
       rate: calcRate,
       stock: calcStock,
       bisaDipotong: canCategoryCut && calcBisaDipotong,
+      photo: calcPhoto || getDefaultPhotoForCategory(calcCategory),
     });
     if (selectedSku === 'NEW' && savedSku) {
       setSelectedSku(savedSku);
+    }
+  };
+
+  const addPosItem = (sku) => {
+    const prod = data.catalog.find((p) => p.sku === sku);
+    if (!prod || prod.stock <= 0) return;
+    setPosItems((prev) => {
+      const existing = prev.find((i) => i.sku === sku);
+      if (existing) {
+        if (existing.qty >= prod.stock) {
+          notify('Batas Stok', `Stok ${prod.model} hanya ${prod.stock} pcs.`, 'warning');
+          return prev;
+        }
+        return prev.map((i) => (i.sku === sku ? { ...i, qty: i.qty + 1 } : i));
+      }
+      return [...prev, { sku, qty: 1, cutWeight: 0 }];
+    });
+  };
+
+  const updatePosQty = (sku, delta) => {
+    const prod = data.catalog.find((p) => p.sku === sku);
+    setPosItems((prev) =>
+      prev
+        .map((i) => {
+          if (i.sku !== sku) return i;
+          const nextQty = i.qty + delta;
+          if (prod && nextQty > prod.stock) return i;
+          return { ...i, qty: nextQty };
+        })
+        .filter((i) => i.qty > 0)
+    );
+  };
+
+  const updatePosCut = (sku, cutVal) => {
+    setPosItems((prev) =>
+      prev.map((i) => (i.sku === sku ? { ...i, cutWeight: cutVal } : i))
+    );
+  };
+
+  const detailedPosItems = useMemo(() => {
+    return posItems
+      .map((row) => {
+        const prod = data.catalog.find((p) => p.sku === row.sku);
+        if (!prod) return null;
+        const cutCalc = prod.bisaDipotong
+          ? calculateCutPrice(prod.weight, row.cutWeight || 0, prod.rate)
+          : {
+              initialWeight: prod.weight,
+              cutWeight: 0,
+              finalWeight: prod.weight,
+              finalPrice: prod.price,
+              maxAllowedCut: 0,
+            };
+        return {
+          ...prod,
+          qty: row.qty,
+          rawCutWeight: row.cutWeight,
+          cutWeight: cutCalc.cutWeight,
+          finalWeight: cutCalc.finalWeight,
+          finalPrice: cutCalc.finalPrice,
+          maxAllowedCut: cutCalc.maxAllowedCut,
+        };
+      })
+      .filter(Boolean);
+  }, [posItems, data.catalog]);
+
+  const posTotalWeight = useMemo(
+    () => Math.round(detailedPosItems.reduce((s, i) => s + i.finalWeight * i.qty, 0) * 100) / 100,
+    [detailedPosItems]
+  );
+
+  const posTotalAmount = useMemo(
+    () => Math.round(detailedPosItems.reduce((s, i) => s + i.finalPrice * i.qty, 0)),
+    [detailedPosItems]
+  );
+
+  const handleSubmitWalkIn = (e) => {
+    e.preventDefault();
+    const res = createWalkInOrder({
+      items: posItems,
+      customerName: posCustomerName,
+      paymentMethod: posPaymentMethod,
+    });
+    if (res.ok && res.order) {
+      setPosItems([]);
+      setPosCustomerName('Pelanggan Walk-in');
+      setReceiptOrder(res.order);
     }
   };
 
@@ -138,6 +254,7 @@ export default function KasirDashboard() {
     {
       title: 'OPERASIONAL',
       items: [
+        { id: 'pos', label: 'Kasir POS (Walk-in)', icon: ShoppingCart, badge: posItems.length || null },
         { id: 'verifikasi', label: 'Verifikasi Bayar', icon: CreditCard, badge: pendingOrders.length },
         { id: 'potong', label: 'Potong Perhiasan', icon: Scissors, badge: activePotong.length },
       ],
@@ -317,6 +434,39 @@ export default function KasirDashboard() {
                 </span>
               </label>
 
+              <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#352F4D] bg-[#252233]/70 px-3 py-2">
+                <div className="flex items-center gap-2.5">
+                  <img
+                    src={calcPhoto || getDefaultPhotoForCategory(calcCategory)}
+                    alt="Pratinjau foto SKU"
+                    className="h-10 w-10 rounded-lg border border-[#352F4D] object-cover"
+                  />
+                  <div className="flex flex-col">
+                    <span className="text-[11px] font-semibold text-white">Foto Produk SKU</span>
+                    <span className="text-[10px] text-[#A7A0BA]">Otomatis dikompresi agar ringan</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#3A3256] bg-[#16151E] px-2.5 py-1.5 text-[11px] font-semibold text-[#E1BEE7] hover:border-[#AB47BC]">
+                    <ImagePlus className="h-3.5 w-3.5" />
+                    <span>Unggah</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleSkuPhotoChange}
+                      className="hidden"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setCalcPhoto(getDefaultPhotoForCategory(calcCategory))}
+                    className="rounded-lg border border-[#352F4D] bg-[#1D1B27] px-2 py-1.5 text-[11px] font-medium text-[#A7A0BA] hover:text-white"
+                  >
+                    Default
+                  </button>
+                </div>
+              </div>
+
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#14121D] px-4 py-3">
                 <div>
                   <p className="text-[11px] text-[#A7A0BA]">Harga Jual Otomatis</p>
@@ -474,9 +624,16 @@ export default function KasirDashboard() {
                       className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#252233] px-4 py-3"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-white">
-                          {po.orderNo} ({po.modelName})
-                        </p>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="truncate text-sm font-bold text-white">
+                            {po.orderNo} ({po.modelName})
+                          </p>
+                          {po.invoiceNo && (
+                            <span className="rounded-full bg-[#6A1B9A]/35 px-2 py-0.5 text-[10px] font-bold text-[#E1BEE7]">
+                              {po.invoiceNo}
+                            </span>
+                          )}
+                        </div>
                         <p className="text-xs text-[#A7A0BA]">
                           {po.customerName} | Awal {formatGram(po.initialWeight)} | Akhir{' '}
                           <strong className="text-[#34D399]">{formatGram(po.finalWeight)}</strong> (
@@ -653,6 +810,198 @@ export default function KasirDashboard() {
         </section>
       )}
 
+      {activeNav === 'pos' && (
+        <section className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+          <div className="flex flex-col gap-4 rounded-2xl border border-[#2E2A40] bg-[#1D1B27] p-5 xl:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-white">Kasir POS — Transaksi Langsung (Walk-in)</h2>
+                <p className="text-xs text-[#A7A0BA]">
+                  Pilih koleksi siap pakai untuk pembeli di toko tanpa akun. Stok otomatis berkurang dan nota langsung lunas.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {['ALL', 'KALUNG', 'GELANG', 'ANTING', 'CINCIN', 'LIONTIN'].map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setCatFilter(c)}
+                    className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                      catFilter === c
+                        ? 'purple-love-gradient text-white'
+                        : 'border border-[#2E2A40] bg-[#16151E] text-[#A7A0BA]'
+                    }`}
+                  >
+                    {c === 'ALL' ? 'Semua' : c}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {filteredCatalog.map((item) => {
+                const outOfStock = Number(item.stock) <= 0;
+                return (
+                  <div
+                    key={item.sku}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-[#2E2A40] bg-[#16151E] p-3"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <img
+                        src={item.photo}
+                        alt={item.model}
+                        className="h-12 w-12 shrink-0 rounded-xl object-cover"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-white">{item.model}</p>
+                        <p className="text-[11px] text-[#A7A0BA]">
+                          {item.sku} | {formatGram(item.weight)} | Stok {item.stock}
+                        </p>
+                        <p className="text-xs font-extrabold text-[#E1BEE7]">{formatRupiah(item.price)}</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={outOfStock}
+                      onClick={() => addPosItem(item.sku)}
+                      className="purple-love-gradient shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-35"
+                    >
+                      {outOfStock ? 'Habis' : '+ Tambah'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleSubmitWalkIn}
+            className="flex flex-col justify-between gap-4 rounded-2xl border border-[#AB47BC]/45 bg-[#1D1B27] p-5 xl:col-span-5"
+          >
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center justify-between border-b border-[#2E2A40] pb-3">
+                <h3 className="text-base font-bold text-white">Keranjang Walk-in</h3>
+                <span className="rounded-full bg-[#6A1B9A]/35 px-2.5 py-0.5 text-xs font-bold text-[#E1BEE7]">
+                  {detailedPosItems.reduce((s, i) => s + i.qty, 0)} Item
+                </span>
+              </div>
+
+              {detailedPosItems.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[#2E2A40] bg-[#16151E] py-10 text-center text-xs text-[#A7A0BA]">
+                  Klik &quot;+ Tambah&quot; pada produk di sebelah kiri untuk memulai transaksi walk-in.
+                </div>
+              ) : (
+                <div className="flex max-h-[340px] flex-col gap-2.5 overflow-y-auto pr-1">
+                  {detailedPosItems.map((item) => (
+                    <div
+                      key={item.sku}
+                      className="flex flex-col gap-2 rounded-xl border border-[#2E2A40] bg-[#16151E] p-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-bold text-white">
+                            {item.model} ({item.sku})
+                          </p>
+                          <p className="text-[11px] text-[#A7A0BA]">
+                            {formatGram(item.finalWeight)} x {item.qty} ={' '}
+                            <strong className="text-[#E1BEE7]">
+                              {formatRupiah(item.finalPrice * item.qty)}
+                            </strong>
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => updatePosQty(item.sku, -1)}
+                            className="rounded-lg border border-[#2E2A40] bg-[#1D1B27] p-1 text-[#A7A0BA] hover:text-white"
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="min-w-5 text-center text-xs font-bold text-white">{item.qty}</span>
+                          <button
+                            type="button"
+                            onClick={() => updatePosQty(item.sku, 1)}
+                            className="rounded-lg border border-[#2E2A40] bg-[#1D1B27] p-1 text-[#A7A0BA] hover:text-white"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {item.bisaDipotong && (
+                        <div className="flex items-center justify-between gap-2 rounded-lg bg-[#1D1B27] px-2.5 py-1.5 text-[11px]">
+                          <span className="flex items-center gap-1 text-[#CE93D8]">
+                            <Scissors className="h-3 w-3" />
+                            Potong aktual (gr):
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="number"
+                              step="0.1"
+                              min="0"
+                              max={item.maxAllowedCut}
+                              value={item.rawCutWeight}
+                              onChange={(e) => updatePosCut(item.sku, e.target.value)}
+                              className="w-16 rounded border border-[#352F4D] bg-[#16151E] px-2 py-0.5 text-right text-xs font-bold text-white outline-none"
+                            />
+                            <span className="text-[#34D399]">{formatGram(item.finalWeight)}</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-semibold text-[#CE93D8]">Nama Pembeli</label>
+                  <input
+                    type="text"
+                    value={posCustomerName}
+                    onChange={(e) => setPosCustomerName(e.target.value)}
+                    placeholder="Pelanggan Walk-in"
+                    className="rounded-xl border border-[#2E2A40] bg-[#16151E] px-3 py-2 text-xs text-white outline-none focus:border-[#AB47BC]"
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-semibold text-[#CE93D8]">Metode Pembayaran</label>
+                  <select
+                    value={posPaymentMethod}
+                    onChange={(e) => setPosPaymentMethod(e.target.value)}
+                    className="rounded-xl border border-[#2E2A40] bg-[#16151E] px-3 py-2 text-xs text-white outline-none focus:border-[#AB47BC]"
+                  >
+                    <option value="Tunai">Tunai (Cash)</option>
+                    <option value="QRIS Eropa Silver">QRIS Eropa Silver</option>
+                    <option value="Transfer BCA">Transfer BCA</option>
+                    <option value="Transfer Mandiri">Transfer Mandiri</option>
+                    <option value="Transfer BRI">Transfer BRI</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-3 border-t border-[#2E2A40] pt-4">
+              <div className="flex items-center justify-between text-xs text-[#A7A0BA]">
+                <span>Total Berat Perak</span>
+                <strong className="text-white">{formatGram(posTotalWeight)}</strong>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#CE93D8]">Total Bayar</span>
+                <span className="text-2xl font-extrabold text-[#E1BEE7]">{formatRupiah(posTotalAmount)}</span>
+              </div>
+              <button
+                type="submit"
+                disabled={detailedPosItems.length === 0}
+                className="purple-love-gradient w-full rounded-xl py-3 text-sm font-bold text-white shadow-lg transition hover:brightness-110 disabled:opacity-40"
+              >
+                Selesaikan &amp; Cetak Nota
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+
       {activeNav === 'verifikasi' && (
         <section className="rounded-2xl border border-[#2E2A40] bg-[#1D1B27] p-5">
           <h2 className="mb-4 text-lg font-bold text-white">Antrean Verifikasi Pembayaran Pelanggan</h2>
@@ -690,7 +1039,9 @@ export default function KasirDashboard() {
                             ? 'bg-emerald-500/15 text-[#34D399]'
                             : ord.status === 'Menunggu Verifikasi'
                               ? 'bg-[#8E24AA]/30 text-[#E1BEE7]'
-                              : 'bg-amber-500/15 text-[#FBBF24]'
+                              : ord.status === 'Menunggu Hitung Ulang'
+                                ? 'bg-sky-500/15 text-sky-300'
+                                : 'bg-amber-500/15 text-[#FBBF24]'
                         }`}
                       >
                         {ord.status}
@@ -707,7 +1058,7 @@ export default function KasirDashboard() {
                             Bukti
                           </button>
                         )}
-                        {ord.status !== 'Selesai' && (
+                        {ord.status !== 'Selesai' && ord.status !== 'Menunggu Hitung Ulang' && (
                           <button
                             type="button"
                             onClick={() => verifyOrder(ord.invoiceNo, true)}
@@ -761,6 +1112,22 @@ export default function KasirDashboard() {
                     <td className="py-3.5 pr-3">
                       <p className="font-bold text-white">{po.orderNo}</p>
                       <p className="text-xs text-[#A7A0BA]">{po.date}</p>
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {po.invoiceNo && (
+                          <span className="rounded-full bg-[#6A1B9A]/35 px-2 py-0.5 text-[10px] font-bold text-[#E1BEE7]">
+                            {po.invoiceNo}
+                          </span>
+                        )}
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            po.recalculated
+                              ? 'bg-emerald-500/15 text-[#34D399]'
+                              : 'bg-sky-500/15 text-sky-300'
+                          }`}
+                        >
+                          {po.recalculated ? 'Sudah Dihitung' : 'Perlu Hitung Ulang'}
+                        </span>
+                      </div>
                     </td>
                     <td className="px-3 py-3.5">
                       <p className="font-bold text-white">{po.customerName}</p>
