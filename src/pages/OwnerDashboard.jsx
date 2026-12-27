@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
@@ -10,13 +10,17 @@ import {
   LayoutDashboard,
   Scale,
   Trash2,
+  TrendingUp,
   UserPlus,
   Users,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatGram, formatRupiah } from '../data/seedData';
+import { getLastNDaysRangeIso, getMonthRangeIso, getTodayIsoDate } from '../utils/dateUtils';
+import { buildSalesReport } from '../utils/reportUtils';
 import BentoShell from '../components/BentoShell';
 import KpiMiniCard from '../components/KpiMiniCard';
+import ReceiptModal from '../components/ReceiptModal';
 
 export default function OwnerDashboard() {
   const {
@@ -27,23 +31,41 @@ export default function OwnerDashboard() {
     toggleStaffStatus,
     removeStaff,
     exportCatalogExcel,
+    exportSalesExcel,
   } = useStore();
   const navigate = useNavigate();
 
   const [activeNav, setActiveNav] = useState('ringkasan');
   const [searchQuery, setSearchQuery] = useState('');
-  const [exportDate, setExportDate] = useState(data.referenceDate || '2026-11-06');
+  const [exportDate, setExportDate] = useState(data.referenceDate || getTodayIsoDate());
+
+  const initialMonthRange = useMemo(() => getMonthRangeIso(), []);
+  const [salesStart, setSalesStart] = useState(initialMonthRange.start);
+  const [salesEnd, setSalesEnd] = useState(initialMonthRange.end);
+  const [salesChannel, setSalesChannel] = useState('ALL');
+  const [receiptOrder, setReceiptOrder] = useState(null);
 
   const [newName, setNewName] = useState('');
   const [newRole, setNewRole] = useState('Kasir Operasional');
   const [newShift, setNewShift] = useState('Pagi (08:00 s.d. 16:00)');
   const [newPhone, setNewPhone] = useState('');
 
-  const completedOrders = data.orders.filter((o) => o.status === 'Selesai');
-  const totalRevenue = completedOrders.reduce((s, o) => s + Number(o.totalAmount), 0);
+  const allTimeSales = useMemo(() => buildSalesReport(data.orders, {}), [data.orders]);
+  const filteredSales = useMemo(
+    () =>
+      buildSalesReport(data.orders, {
+        startDate: salesStart,
+        endDate: salesEnd,
+        channel: salesChannel,
+      }),
+    [data.orders, salesStart, salesEnd, salesChannel]
+  );
+
+  const completedOrders = allTimeSales.orders;
+  const totalRevenue = allTimeSales.totalRevenue;
 
   const sortedCategories = [...summary.categories].sort((a, b) => b.totalValue - a.totalValue);
-  const topCategory = sortedCategories[0];
+  const topSellingCategory = allTimeSales.topCategory;
 
   const handleAddStaff = (e) => {
     e.preventDefault();
@@ -68,6 +90,7 @@ export default function OwnerDashboard() {
       title: 'EKSEKUTIF',
       items: [
         { id: 'ringkasan', label: 'Ringkasan KPI', icon: LayoutDashboard },
+        { id: 'penjualan', label: 'Laporan Penjualan', icon: TrendingUp, badge: completedOrders.length },
         { id: 'analitik', label: 'Analitik Kategori', icon: BarChart3, badge: 5 },
       ],
     },
@@ -75,7 +98,7 @@ export default function OwnerDashboard() {
       title: 'MANAJEMEN',
       items: [
         { id: 'tim', label: 'Tim Kasir', icon: Users, badge: data.staff.length },
-        { id: 'ekspor', label: 'Laporan Harga', icon: FileText },
+        { id: 'ekspor', label: 'Daftar Harga', icon: FileText },
       ],
     },
   ];
@@ -260,14 +283,18 @@ export default function OwnerDashboard() {
                 title="Omzet Lunas"
                 value={formatRupiah(totalRevenue)}
                 subtitle={`${completedOrders.length} nota terverifikasi`}
-                onClick={() => setActiveNav('ekspor')}
+                onClick={() => setActiveNav('penjualan')}
               />
               <KpiMiniCard
                 icon={Crown}
                 title="Kategori Terlaris"
-                value={topCategory?.name || 'Gelang'}
-                subtitle={`${formatGram(topCategory?.totalWeight || 0)} (${formatRupiah(topCategory?.totalValue || 0)})`}
-                onClick={() => setActiveNav('analitik')}
+                value={topSellingCategory?.name || 'Belum ada'}
+                subtitle={
+                  topSellingCategory
+                    ? `${formatGram(topSellingCategory.totalWeightSold)} (${formatRupiah(topSellingCategory.totalRevenue)})`
+                    : 'Belum ada penjualan selesai'
+                }
+                onClick={() => setActiveNav('penjualan')}
               />
             </div>
 
@@ -331,6 +358,217 @@ export default function OwnerDashboard() {
             </div>
           </div>
         </>
+      )}
+
+      {activeNav === 'penjualan' && (
+        <section className="flex flex-col gap-5">
+          <div className="flex flex-col gap-4 rounded-2xl border border-[#2E2A40] bg-[#1D1B27] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-white">Laporan Penjualan &amp; Omzet Aktual</h2>
+                <p className="text-xs text-[#A7A0BA]">
+                  Filter omzet lunas berdasarkan rentang tanggal dan kanal transaksi (Online / Walk-in POS)
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const r = getMonthRangeIso();
+                    setSalesStart(r.start);
+                    setSalesEnd(r.end);
+                  }}
+                  className="rounded-full border border-[#352F4D] bg-[#252233] px-3 py-1 text-xs font-semibold text-[#E1BEE7] hover:border-[#AB47BC]"
+                >
+                  Bulan Ini
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const r = getLastNDaysRangeIso(30);
+                    setSalesStart(r.start);
+                    setSalesEnd(r.end);
+                  }}
+                  className="rounded-full border border-[#352F4D] bg-[#252233] px-3 py-1 text-xs font-semibold text-[#E1BEE7] hover:border-[#AB47BC]"
+                >
+                  30 Hari Terakhir
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSalesStart('');
+                    setSalesEnd('');
+                  }}
+                  className="rounded-full border border-[#352F4D] bg-[#252233] px-3 py-1 text-xs font-semibold text-[#E1BEE7] hover:border-[#AB47BC]"
+                >
+                  Semua Data
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-[#2E2A40] bg-[#16151E] p-4">
+              <div className="flex flex-wrap items-end gap-3">
+                <div className="flex flex-col gap-1">
+                  <label className="text-[11px] font-semibold text-[#CE93D8]">Dari Tanggal</label>
+                  <input
+                    type="date"
+                    value={salesStart}
+                    onChange={(e) => setSalesStart(e.target.value)}
+                    className="rounded-xl border border-[#2E2A40] bg-[#1D1B27] px-3 py-2 text-xs text-white outline-none"
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-[11px] font-semibold text-[#CE93D8]">Sampai Tanggal</label>
+                  <input
+                    type="date"
+                    value={salesEnd}
+                    onChange={(e) => setSalesEnd(e.target.value)}
+                    className="rounded-xl border border-[#2E2A40] bg-[#1D1B27] px-3 py-2 text-xs text-white outline-none"
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-[11px] font-semibold text-[#CE93D8]">Kanal</label>
+                  <select
+                    value={salesChannel}
+                    onChange={(e) => setSalesChannel(e.target.value)}
+                    className="rounded-xl border border-[#2E2A40] bg-[#1D1B27] px-3 py-2 text-xs text-white outline-none"
+                  >
+                    <option value="ALL">Semua Kanal</option>
+                    <option value="online">Online</option>
+                    <option value="walk-in">Walk-in (POS)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  to={`/laporan-penjualan?start=${encodeURIComponent(salesStart)}&end=${encodeURIComponent(salesEnd)}&channel=${encodeURIComponent(salesChannel)}&autoprint=1`}
+                  className="purple-love-gradient inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Cetak / PDF</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportSalesExcel({ startDate: salesStart, endDate: salesEnd, channel: salesChannel })
+                  }
+                  className="lavender-pill-gradient inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-[#181424]"
+                >
+                  <FileSpreadsheet className="h-3.5 w-3.5" />
+                  <span>Unduh Excel (.xls)</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-2xl border border-[#2E2A40] bg-[#16151E] p-4">
+                <p className="text-xs text-[#A7A0BA]">Omzet Lunas</p>
+                <p className="mt-1 text-xl font-extrabold text-[#E1BEE7]">
+                  {formatRupiah(filteredSales.totalRevenue)}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-[#2E2A40] bg-[#16151E] p-4">
+                <p className="text-xs text-[#A7A0BA]">Transaksi Selesai</p>
+                <p className="mt-1 text-xl font-extrabold text-white">{filteredSales.orderCount} Nota</p>
+              </div>
+              <div className="rounded-2xl border border-[#2E2A40] bg-[#16151E] p-4">
+                <p className="text-xs text-[#A7A0BA]">Total Gramasi Terjual</p>
+                <p className="mt-1 text-xl font-extrabold text-[#34D399]">
+                  {formatGram(filteredSales.totalWeightSold)}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-[#2E2A40] bg-[#16151E] p-4">
+                <p className="text-xs text-[#A7A0BA]">Rata-rata per Nota</p>
+                <p className="mt-1 text-xl font-extrabold text-white">
+                  {formatRupiah(filteredSales.avgOrderValue)}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+            <div className="flex flex-col gap-3 rounded-2xl border border-[#2E2A40] bg-[#1D1B27] p-5 xl:col-span-5">
+              <h3 className="text-base font-bold text-white">Penjualan per Kategori</h3>
+              <div className="flex flex-col gap-3">
+                {filteredSales.categories.map((cat) => (
+                  <div key={cat.id} className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-white">
+                        {cat.name}{' '}
+                        <span className="font-normal text-[#A7A0BA]">
+                          ({cat.qtySold} pcs | {formatGram(cat.totalWeightSold)})
+                        </span>
+                      </span>
+                      <span className="font-bold text-[#E1BEE7]">
+                        {formatRupiah(cat.totalRevenue)} ({cat.pctRevenue}%)
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#252233]">
+                      <div
+                        style={{ width: `${Math.max(cat.pctRevenue, cat.totalRevenue > 0 ? 4 : 0)}%` }}
+                        className="h-full rounded-full bg-gradient-to-r from-[#6A1B9A] to-[#CE93D8]"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[#2E2A40] bg-[#1D1B27] p-5 xl:col-span-7">
+              <h3 className="mb-3 text-base font-bold text-white">
+                Daftar Transaksi Selesai ({filteredSales.orderCount})
+              </h3>
+              {filteredSales.orders.length === 0 ? (
+                <div className="rounded-xl border border-[#2E2A40] bg-[#16151E] py-10 text-center text-xs text-[#A7A0BA]">
+                  Tidak ada transaksi selesai pada rentang tanggal dan kanal yang dipilih.
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[540px] text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-[#2E2A40] font-bold text-[#A7A0BA] uppercase">
+                        <th className="py-2.5 pr-3">Nota &amp; Tanggal</th>
+                        <th className="px-3 py-2.5">Pelanggan</th>
+                        <th className="px-3 py-2.5">Kanal</th>
+                        <th className="px-3 py-2.5 text-right">Total</th>
+                        <th className="py-2.5 pl-3 text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#2E2A40]/70">
+                      {filteredSales.orders.map((ord) => (
+                        <tr key={ord.invoiceNo}>
+                          <td className="py-3 pr-3">
+                            <p className="font-bold text-white">{ord.invoiceNo}</p>
+                            <p className="text-[11px] text-[#A7A0BA]">{ord.date}</p>
+                          </td>
+                          <td className="px-3 py-3 text-white">{ord.customerName}</td>
+                          <td className="px-3 py-3">
+                            <span className="rounded-full bg-[#252233] px-2.5 py-0.5 text-[10px] font-bold text-[#CE93D8]">
+                              {(ord.channel || 'online') === 'walk-in' ? 'Walk-in' : 'Online'}
+                            </span>
+                          </td>
+                          <td className="px-3 py-3 text-right font-bold text-[#E1BEE7]">
+                            {formatRupiah(ord.totalAmount)}
+                          </td>
+                          <td className="py-3 pl-3 text-right">
+                            <button
+                              type="button"
+                              onClick={() => setReceiptOrder(ord)}
+                              className="rounded-lg border border-[#2E2A40] bg-[#16151E] px-2.5 py-1 text-[11px] font-semibold text-white hover:border-[#AB47BC]"
+                            >
+                              Nota
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
       )}
 
       {activeNav === 'analitik' && (
@@ -540,6 +778,7 @@ export default function OwnerDashboard() {
           </div>
         </section>
       )}
+      <ReceiptModal order={receiptOrder} onClose={() => setReceiptOrder(null)} />
     </BentoShell>
   );
 }

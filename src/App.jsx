@@ -8,6 +8,7 @@ import PelangganDashboard from './pages/PelangganDashboard';
 import KasirDashboard from './pages/KasirDashboard';
 import OwnerDashboard from './pages/OwnerDashboard';
 import LaporanHargaPage from './pages/LaporanHargaPage';
+import LaporanPenjualanPage from './pages/LaporanPenjualanPage';
 
 function RequireRole({ allowedRoles, children }) {
   const { session } = useStore();
@@ -58,6 +59,14 @@ export default function App() {
             element={
               <RequireRole allowedRoles={['owner', 'kasir']}>
                 <LaporanHargaPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/laporan-penjualan"
+            element={
+              <RequireRole allowedRoles={['owner', 'kasir']}>
+                <LaporanPenjualanPage />
               </RequireRole>
             }
           />

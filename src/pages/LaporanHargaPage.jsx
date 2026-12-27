@@ -3,12 +3,13 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, FileSpreadsheet, Printer } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatGram, formatRupiah } from '../data/seedData';
+import { getTodayIsoDate } from '../utils/dateUtils';
 
 export default function LaporanHargaPage() {
   const { data, summary, session, exportCatalogExcel } = useStore();
   const [searchParams] = useSearchParams();
 
-  const refDate = searchParams.get('date') || data.referenceDate || '2026-11-06';
+  const refDate = searchParams.get('date') || data.referenceDate || getTodayIsoDate();
   const autoPrint = searchParams.get('autoprint') === '1';
 
   useEffect(() => {
