@@ -4,16 +4,26 @@ import {
   DEMO_PASSWORDS,
   DEMO_USERS,
   INITIAL_CATALOG,
-  INITIAL_ORDERS,
-  INITIAL_POTONG_ORDERS,
   INITIAL_STAFF,
   POTONG_STAGES,
   buildCatalogSummary,
   calculateCutPrice,
   calculateJewelryPrice,
+  createInitialOrders,
+  createInitialPotongOrders,
   formatGram,
   formatRupiah,
 } from '../data/seedData';
+import { getTodayIsoDate } from '../utils/dateUtils';
+import {
+  applyPotongRecalculation,
+  buildCheckoutResult,
+  buildStandalonePotongResult,
+  buildWalkInOrderResult,
+  normalizeStoreData,
+} from '../utils/orderUtils';
+import { buildSalesExcelHtml, buildSalesReport } from '../utils/reportUtils';
+import { getDefaultPhotoForCategory } from '../utils/imageUtils';
 
 const STORAGE_KEY = 'EROPA_SILVER_REACT_DATA_V2';
 const SESSION_KEY = 'EROPA_SILVER_REACT_SESSION_V1';
@@ -22,11 +32,12 @@ const MEMBERS_KEY = 'EROPA_SILVER_REACT_MEMBERS_V1';
 const StoreContext = createContext(null);
 
 function createInitialData() {
+  const today = new Date();
   return {
-    referenceDate: '2026-11-06',
+    referenceDate: getTodayIsoDate(today),
     catalog: structuredClone(INITIAL_CATALOG),
-    orders: structuredClone(INITIAL_ORDERS),
-    potongOrders: structuredClone(INITIAL_POTONG_ORDERS),
+    orders: createInitialOrders(today),
+    potongOrders: createInitialPotongOrders(today),
     staff: structuredClone(INITIAL_STAFF),
     cart: [
       { sku: 'KLG-02', qty: 1, cutWeight: 0 },
@@ -41,7 +52,7 @@ function loadInitialData() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.catalog) && Array.isArray(parsed.potongOrders)) {
-        return parsed;
+        return normalizeStoreData(parsed, getTodayIsoDate());
       }
     }
   } catch (e) {
@@ -81,11 +92,26 @@ export function StoreProvider({ children }) {
   const [members, setMembers] = useState(loadMembers);
   const [toasts, setToasts] = useState([]);
 
+  const notify = (title, message, type = 'success') => {
+    const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    setToasts((prev) => [...prev, { id, title, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 4000);
+  };
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch (e) {
       console.error('Gagal menyimpan data:', e);
+      if (e?.name === 'QuotaExceededError' || e?.code === 22) {
+        notify(
+          'Penyimpanan Penuh',
+          'Ukuran foto/data melebihi batas browser. Gunakan foto lebih kecil atau reset data.',
+          'warning'
+        );
+      }
     }
   }, [data]);
 
@@ -111,14 +137,6 @@ export function StoreProvider({ children }) {
       console.error('Gagal menyimpan member:', e);
     }
   }, [members]);
-
-  const notify = (title, message, type = 'success') => {
-    const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    setToasts((prev) => [...prev, { id, title, message, type }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 4000);
-  };
 
   const dismissToast = (id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -249,86 +267,87 @@ export function StoreProvider({ children }) {
   };
 
   const checkout = ({ customerName, paymentMethod }) => {
-    if (!session) {
-      notify('Masuk Akun Diperlukan', 'Silakan masuk terlebih dahulu untuk membuat pesanan.', 'warning');
-      return { ok: false, requireAuth: true };
+    const res = buildCheckoutResult({
+      catalog: data.catalog,
+      cart: data.cart,
+      orders: data.orders,
+      potongOrders: data.potongOrders,
+      session,
+      customerName,
+      paymentMethod,
+      todayIso: getTodayIsoDate(),
+    });
+
+    if (!res.ok) {
+      if (res.requireAuth) {
+        notify('Masuk Akun Diperlukan', res.message, 'warning');
+      } else if (res.message) {
+        notify('Checkout Gagal', res.message, 'warning');
+      }
+      return res;
     }
-
-    const detailed = data.cart
-      .map((c) => {
-        const prod = data.catalog.find((p) => p.sku === c.sku);
-        if (!prod) return null;
-        const cutCalc = prod.bisaDipotong
-          ? calculateCutPrice(prod.weight, c.cutWeight || 0, prod.rate)
-          : {
-              initialWeight: prod.weight,
-              cutWeight: 0,
-              finalWeight: prod.weight,
-              finalPrice: prod.price,
-            };
-        return {
-          ...prod,
-          qty: c.qty,
-          initialWeight: cutCalc.initialWeight,
-          cutWeight: cutCalc.cutWeight,
-          finalWeight: cutCalc.finalWeight,
-          finalPrice: cutCalc.finalPrice,
-        };
-      })
-      .filter(Boolean);
-
-    if (detailed.length === 0) return { ok: false };
-
-    const totalWeight = Math.round(detailed.reduce((s, i) => s + i.finalWeight * i.qty, 0) * 100) / 100;
-    const totalAmount = Math.round(detailed.reduce((s, i) => s + i.finalPrice * i.qty, 0));
-    const nextNum = String(data.orders.length + 1).padStart(2, '0');
-    const invoiceNo = `#INV-2611-${nextNum}`;
-
-    const newOrder = {
-      invoiceNo,
-      customerName: customerName?.trim() || session.fullName,
-      customerEmail: session.email,
-      date: data.referenceDate,
-      items: detailed.map((i) => ({
-        sku: i.sku,
-        name: `${i.category.charAt(0) + i.category.slice(1).toLowerCase()} ${i.model}`,
-        category: i.category,
-        initialWeight: i.initialWeight,
-        cutWeight: i.cutWeight,
-        weight: i.finalWeight,
-        rate: i.rate,
-        qty: i.qty,
-        price: i.finalPrice,
-      })),
-      totalWeight,
-      totalAmount,
-      status: 'Menunggu Bayar',
-      paymentProof: null,
-      paymentProofPreview: null,
-      paymentMethod: paymentMethod || 'QRIS Eropa Silver',
-    };
 
     setData((prev) => ({
       ...prev,
-      catalog: prev.catalog.map((item) => {
-        const bought = detailed.find((d) => d.sku === item.sku);
-        if (!bought) return item;
-        const nextStock = Math.max(0, Number(item.stock) - bought.qty);
-        return {
-          ...item,
-          stock: nextStock,
-          status: nextStock > 0 ? 'Tersedia' : 'Habis',
-        };
-      }),
-      orders: [newOrder, ...prev.orders],
+      catalog: res.catalog,
+      orders: res.orders,
+      potongOrders: res.potongOrders,
       cart: [],
     }));
 
-    notify('Pesanan Berhasil Dibuat', `Nota ${invoiceNo} senilai ${formatRupiah(totalAmount)} siap dibayar.`);
-    return { ok: true, order: newOrder };
+    if (res.createdPotongCount > 0) {
+      notify(
+        'Pesanan Potong Rantai Dibuat',
+        `Nota ${res.order.invoiceNo} masuk antrean hitung ulang kasir sebelum pembayaran.`
+      );
+    } else {
+      notify(
+        'Pesanan Berhasil Dibuat',
+        `Nota ${res.order.invoiceNo} senilai ${formatRupiah(res.order.totalAmount)} siap dibayar.`
+      );
+    }
+    return { ok: true, order: res.order };
+  };
+
+  const createWalkInOrder = ({ items, customerName, paymentMethod }) => {
+    const res = buildWalkInOrderResult({
+      catalog: data.catalog,
+      orders: data.orders,
+      items,
+      customerName,
+      paymentMethod,
+      todayIso: getTodayIsoDate(),
+    });
+
+    if (!res.ok) {
+      notify('Transaksi Walk-in Gagal', res.message || 'Periksa kembali item pesanan.', 'warning');
+      return { ok: false, message: res.message };
+    }
+
+    setData((prev) => ({
+      ...prev,
+      catalog: res.catalog,
+      orders: res.orders,
+    }));
+
+    notify(
+      'Transaksi Walk-in Selesai',
+      `Nota ${res.order.invoiceNo} senilai ${formatRupiah(res.order.totalAmount)} tercatat lunas.`
+    );
+    return { ok: true, order: res.order };
   };
 
   const uploadPaymentProof = (invoiceNo, { fileName, previewDataUrl, bankAccount }) => {
+    const target = data.orders.find((o) => o.invoiceNo === invoiceNo);
+    if (target && target.status === 'Menunggu Hitung Ulang') {
+      notify(
+        'Menunggu Hitung Ulang',
+        `Nota ${invoiceNo} masih menunggu kasir memotong rantai dan menghitung ulang harga.`,
+        'warning'
+      );
+      return;
+    }
+
     setData((prev) => ({
       ...prev,
       orders: prev.orders.map((ord) =>
@@ -361,100 +380,71 @@ export function StoreProvider({ children }) {
     }));
     notify(
       approved ? 'Pembayaran Disetujui' : 'Bukti Ditolak',
-      approved ? `Transaksi ${invoiceNo} telah diverifikasi lunas.` : `Nota ${invoiceNo} dikembalikan untuk unggah ulang bukti.`,
+      approved
+        ? `Transaksi ${invoiceNo} telah diverifikasi lunas.`
+        : `Nota ${invoiceNo} dikembalikan untuk unggah ulang bukti.`,
       approved ? 'success' : 'warning'
     );
   };
 
   const createPotongOrder = ({ sku, cutWeight, sizeNote, notes }) => {
-    const product = data.catalog.find((p) => p.sku === sku);
-    if (!product || !product.bisaDipotong) {
-      notify(
-        'Produk Tidak Dapat Dipotong',
-        'Hanya kategori Kalung dan Gelang dengan model Rantai yang dapat dipotong per gram.',
-        'warning'
-      );
+    const res = buildStandalonePotongResult({
+      catalog: data.catalog,
+      orders: data.orders,
+      potongOrders: data.potongOrders,
+      session,
+      sku,
+      cutWeight,
+      sizeNote,
+      notes,
+      todayIso: getTodayIsoDate(),
+    });
+
+    if (!res.ok) {
+      notify('Pengajuan Potong Gagal', res.message, 'warning');
       return null;
     }
-
-    const cutNum = parseFloat(String(cutWeight).replace(',', '.')) || 0;
-    if (cutNum <= 0 || product.weight - cutNum < 0.5) {
-      notify(
-        'Berat Potongan Tidak Valid',
-        `Berat yang dipotong harus lebih dari 0 gr dan menyisakan minimal 0,50 gr dari berat awal ${formatGram(product.weight)}.`,
-        'warning'
-      );
-      return null;
-    }
-
-    const calc = calculateCutPrice(product.weight, cutNum, product.rate);
-    const nextIdx = String(data.potongOrders.length + 1).padStart(2, '0');
-    const orderNo = `#PTG-2611-${nextIdx}`;
-
-    const newOrder = {
-      orderNo,
-      customerName: session?.fullName || 'Paril',
-      customerEmail: session?.email || 'paril@gmail.com',
-      sku: product.sku,
-      category: product.category,
-      modelName: `${product.category.charAt(0) + product.category.slice(1).toLowerCase()} ${product.model}`,
-      photo: product.photo,
-      sizeNote: sizeNote?.trim() || `Potong ${formatGram(calc.cutWeight)}`,
-      initialWeight: calc.initialWeight,
-      cutWeight: calc.cutWeight,
-      finalWeight: calc.finalWeight,
-      rate: calc.rate,
-      initialPrice: calc.initialPrice,
-      finalPrice: calc.finalPrice,
-      stageIndex: 0,
-      status: 'Aktif',
-      handledBy: 'Rina Marlina (Kasir)',
-      date: data.referenceDate,
-      notes: notes?.trim() || '',
-    };
 
     setData((prev) => ({
       ...prev,
-      potongOrders: [newOrder, ...prev.potongOrders],
+      catalog: res.catalog,
+      orders: res.orders,
+      potongOrders: res.potongOrders,
     }));
+
     notify(
       'Pengajuan Potong Rantai Dikirim',
-      `Nomor ${orderNo} (${formatGram(calc.finalWeight)} = ${formatRupiah(calc.finalPrice)}) diteruskan ke kasir.`
+      `Tiket ${res.potongOrder.orderNo} & Nota ${res.order.invoiceNo} diteruskan ke kasir untuk hitung ulang.`
     );
-    return newOrder;
+    return res.potongOrder;
   };
 
   const recalculatePotongOrder = (orderNo, actualCutWeight) => {
-    const target = data.potongOrders.find((p) => p.orderNo === orderNo);
-    if (!target) return false;
-    const cutNum = Math.max(0, parseFloat(String(actualCutWeight).replace(',', '.')) || 0);
-    if (target.initialWeight - cutNum < 0.5) {
-      notify(
-        'Potongan Terlalu Besar',
-        `Sisa berat akhir setelah dipotong minimal 0,50 gr dari berat awal ${formatGram(target.initialWeight)}.`,
-        'warning'
-      );
+    const res = applyPotongRecalculation({
+      orders: data.orders,
+      potongOrders: data.potongOrders,
+      orderNo,
+      actualCutWeight,
+    });
+
+    if (!res.ok) {
+      notify('Hitung Ulang Gagal', res.message, 'warning');
       return false;
     }
 
-    const calc = calculateCutPrice(target.initialWeight, cutNum, target.rate);
     setData((prev) => ({
       ...prev,
-      potongOrders: prev.potongOrders.map((po) =>
-        po.orderNo === orderNo
-          ? {
-              ...po,
-              cutWeight: calc.cutWeight,
-              finalWeight: calc.finalWeight,
-              finalPrice: calc.finalPrice,
-              stageIndex: Math.max(po.stageIndex, 2),
-            }
-          : po
-      ),
+      orders: res.orders,
+      potongOrders: res.potongOrders,
     }));
+
+    const po = res.updatedPotong;
+    const extra = res.transitionedToUnpaid
+      ? ` Nota ${res.linkedOrder.invoiceNo} kini siap dibayar.`
+      : '';
     notify(
       'Harga Dihitung Ulang',
-      `${orderNo}: ${formatGram(calc.finalWeight)} = ${formatRupiah(calc.finalPrice)}.`
+      `${orderNo}: ${formatGram(po.finalWeight)} = ${formatRupiah(po.finalPrice)}.${extra}`
     );
     return true;
   };
@@ -476,7 +466,7 @@ export function StoreProvider({ children }) {
     notify('Status Potong Diperbarui', `${orderNo} kini pada tahap ${POTONG_STAGES[idx]}.`);
   };
 
-  const saveCatalogItem = ({ sku, category, model, weight, rate, stock, bisaDipotong }) => {
+  const saveCatalogItem = ({ sku, category, model, weight, rate, stock, bisaDipotong, photo }) => {
     const calc = calculateJewelryPrice(weight, rate);
     const stockNum = Math.max(0, Number(stock ?? 5));
     const allowCut = Boolean(bisaDipotong) && (category === 'KALUNG' || category === 'GELANG');
@@ -496,6 +486,7 @@ export function StoreProvider({ children }) {
                 stock: stockNum,
                 bisaDipotong: allowCut,
                 status: stockNum > 0 ? 'Tersedia' : 'Habis',
+                photo: photo || item.photo || getDefaultPhotoForCategory(category),
               }
             : item
         ),
@@ -505,13 +496,6 @@ export function StoreProvider({ children }) {
     }
 
     const prefixMap = { KALUNG: 'KLG', GELANG: 'GLG', ANTING: 'ANT', CINCIN: 'CNC', LIONTIN: 'LNT' };
-    const defaultPhotoMap = {
-      KALUNG: '/images/jewelry/klg-01.jpeg',
-      GELANG: '/images/jewelry/glg-01.jpg',
-      ANTING: '/images/jewelry/ant-01.jpg',
-      CINCIN: '/images/jewelry/cnc-01.jpg',
-      LIONTIN: '/images/jewelry/lnt-01.jpg',
-    };
     const catCount = data.catalog.filter((i) => i.category === category).length + 1;
     const newSku = `${prefixMap[category] || 'SLV'}-${String(catCount).padStart(2, '0')}`;
 
@@ -527,7 +511,7 @@ export function StoreProvider({ children }) {
       bisaDipotong: allowCut,
       status: stockNum > 0 ? 'Tersedia' : 'Habis',
       badge: allowCut ? 'Rantai' : 'Baru',
-      photo: defaultPhotoMap[category] || '/images/jewelry/klg-01.jpeg',
+      photo: photo || getDefaultPhotoForCategory(category),
     };
 
     setData((prev) => ({
@@ -590,6 +574,19 @@ export function StoreProvider({ children }) {
 
   const summary = useMemo(() => buildCatalogSummary(data.catalog), [data.catalog]);
 
+  const triggerExcelDownload = (htmlContent, fileName) => {
+    const blob = new Blob([htmlContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    notify('Ekspor Berhasil', `${fileName} sedang diunduh.`);
+  };
+
   const exportCatalogExcel = (printDate = data.referenceDate) => {
     let rowsHtml = `
       <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
@@ -639,16 +636,14 @@ export function StoreProvider({ children }) {
       </table></body></html>
     `;
 
-    const blob = new Blob([rowsHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `Daftar_Harga_Eropa_Silver_${printDate}.xls`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    notify('Ekspor Berhasil', `Daftar_Harga_Eropa_Silver_${printDate}.xls sedang diunduh.`);
+    triggerExcelDownload(rowsHtml, `Daftar_Harga_Eropa_Silver_${printDate}.xls`);
+  };
+
+  const exportSalesExcel = ({ startDate = '', endDate = '', channel = 'ALL' } = {}) => {
+    const report = buildSalesReport(data.orders, { startDate, endDate, channel });
+    const html = buildSalesExcelHtml(report, { startDate, endDate, channel });
+    const suffix = startDate || endDate ? `${startDate || 'awal'}_${endDate || getTodayIsoDate()}` : getTodayIsoDate();
+    triggerExcelDownload(html, `Laporan_Penjualan_Eropa_Silver_${suffix}.xls`);
   };
 
   const cartItemsCount = useMemo(
@@ -674,6 +669,7 @@ export function StoreProvider({ children }) {
     setCartItemCut,
     removeFromCart,
     checkout,
+    createWalkInOrder,
     uploadPaymentProof,
     verifyOrder,
     createPotongOrder,
@@ -686,6 +682,7 @@ export function StoreProvider({ children }) {
     removeStaff,
     resetDemoData,
     exportCatalogExcel,
+    exportSalesExcel,
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
