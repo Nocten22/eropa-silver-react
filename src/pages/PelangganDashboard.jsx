@@ -216,7 +216,7 @@ export default function PelangganDashboard() {
               <div>
                 <p className="text-3xl font-bold text-white">{formatGram(totalBoughtWeight)}</p>
                 <p className="mt-1 text-xs text-[#A7A0BA]">
-                  Total perak 925 dari {completedOrders.length} transaksi selesai
+                  Total perak dari {completedOrders.length} transaksi selesai
                 </p>
               </div>
 
@@ -434,7 +434,7 @@ export default function PelangganDashboard() {
                 icon={Gem}
                 title="Tarif Perak Hari Ini"
                 value="Rp 30rb s.d. 35rb"
-                subtitle="Per gram perak murni 925"
+                subtitle="Per gram perhiasan perak"
                 onClick={() => setActiveNav('katalog')}
               />
             </div>

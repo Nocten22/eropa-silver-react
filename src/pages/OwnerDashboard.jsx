@@ -273,7 +273,7 @@ export default function OwnerDashboard() {
               />
               <KpiMiniCard
                 icon={Scale}
-                title="Total Perak 925"
+                title="Total Berat Perak"
                 value={formatGram(summary.totalWeight)}
                 subtitle="Tarif Rp 30rb s.d. 35rb/gr"
                 onClick={() => setActiveNav('analitik')}

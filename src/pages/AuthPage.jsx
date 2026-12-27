@@ -43,7 +43,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
       lastName,
       email: regEmail,
       phone: regPhone,
-      password: regPassword || 'perak925',
+      password: regPassword || 'eropasilver2026',
     });
     if (res.ok) {
       navigate('/pelanggan');
@@ -104,13 +104,13 @@ export default function AuthPage({ defaultMode = 'login' }) {
 
               <h1 className="font-serif text-4xl font-semibold leading-tight text-white">
                 {mode === 'register'
-                  ? 'Pesan perak 925 dan pantau potong rantai.'
+                  ? 'Pesan perhiasan perak dan pantau potong rantai.'
                   : 'Masuk ke akun Eropa Silver Anda.'}
               </h1>
 
               <p className="text-sm leading-relaxed text-[#E9DCF0]">
                 {mode === 'register'
-                  ? 'Daftar member untuk memesan perhiasan perak 925 siap pakai, mengajukan potong rantai per gram, dan melihat nota transaksi.'
+                  ? 'Daftar member untuk memesan perhiasan perak siap pakai, mengajukan potong rantai per gram, dan melihat nota transaksi.'
                   : 'Pantau status potong rantai, unggah bukti transfer, atau buka meja kasir dan laporan penjualan toko.'}
               </p>
             </div>

@@ -75,7 +75,7 @@ export default function ProductDetailModal({ item, onClose, onAddCart }) {
 
               <div className="flex items-center gap-2 text-xs text-[#A7A0BA]">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-[#CE93D8]" />
-                <span>Perak murni 925 dengan kalkulasi harga transparan standar Eropa Silver.</span>
+                <span>Perhiasan perak dengan kalkulasi harga transparan standar Eropa Silver.</span>
               </div>
             </div>
 

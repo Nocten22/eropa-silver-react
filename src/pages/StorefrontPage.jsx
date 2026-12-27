@@ -81,7 +81,7 @@ export default function StorefrontPage() {
                 EROPA SILVER
               </span>
               <span className="text-[11px] font-medium text-[#6E657A]">
-                Perak 925 &amp; Potong Rantai
+                Perhiasan Perak &amp; Potong Rantai
               </span>
             </div>
           </Link>
@@ -143,11 +143,11 @@ export default function StorefrontPage() {
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-8 lg:grid-cols-12 lg:py-16">
           <div className="flex flex-col gap-6 lg:col-span-6">
             <p className="text-xs font-bold tracking-[0.18em] text-[#4A1259] uppercase">
-              Toko Perhiasan Perak Murni 925
+              Toko Perhiasan Perak Eropa Silver
             </p>
 
             <h1 className="font-serif text-4xl font-semibold leading-[1.12] text-[#1C1821] sm:text-5xl lg:text-[54px]">
-              Perak 925 siap pakai, bisa potong rantai pas ukuran Anda.
+              Perhiasan perak siap pakai, bisa potong rantai pas ukuran Anda.
             </h1>
 
             <p className="max-w-xl text-sm leading-relaxed text-[#5B5366] sm:text-base">
@@ -176,7 +176,7 @@ export default function StorefrontPage() {
             <div className="grid grid-cols-3 gap-4 border-t border-[#E2DAD0] pt-6">
               <div>
                 <p className="text-base font-extrabold text-[#1C1821] sm:text-lg">Rp 30rb–35rb</p>
-                <p className="text-xs text-[#6E657A]">Tarif per gram perak 925</p>
+                <p className="text-xs text-[#6E657A]">Tarif per gram perak</p>
               </div>
               <div>
                 <p className="text-base font-extrabold text-[#1C1821] sm:text-lg">Potong Rantai</p>
@@ -490,7 +490,7 @@ export default function StorefrontPage() {
             />
             <div>
               <p className="font-bold text-[#1C1821]">Toko Eropa Silver</p>
-              <p>Perhiasan Perak Murni 925 dan Layanan Potong Rantai</p>
+              <p>Perhiasan Perak dan Layanan Potong Rantai</p>
             </div>
           </div>
           <p>Hak Cipta 2026 Toko Eropa Silver</p>

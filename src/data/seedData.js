@@ -1,7 +1,7 @@
 import { shiftIsoDate } from '../utils/dateUtils';
 
 export const CATEGORIES = [
-  { id: 'KALUNG', code: 'A', name: 'Kalung', order: 1, desc: 'Rangkaian kalung perak murni 925 (model rantai bisa dipotong per gram).' },
+  { id: 'KALUNG', code: 'A', name: 'Kalung', order: 1, desc: 'Rangkaian kalung perak (model rantai bisa dipotong per gram).' },
   { id: 'GELANG', code: 'B', name: 'Gelang', order: 2, desc: 'Gelang tangan perak berbagai model (model rantai bisa dipotong per gram).' },
   { id: 'ANTING', code: 'C', name: 'Anting', order: 3, desc: 'Anting dan giwang perak presisi siap pakai (tidak dapat dipotong).' },
   { id: 'CINCIN', code: 'D', name: 'Cincin', order: 4, desc: 'Cincin perak permata dan polos siap pakai (tidak dapat dipotong).' },

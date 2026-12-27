@@ -1,6 +1,6 @@
-# Toko Eropa Silver — Sistem Informasi Penjualan & Pemesanan Perhiasan Perak 925
+# Toko Eropa Silver — Sistem Informasi Penjualan & Pemesanan Perhiasan Perak
 
-Aplikasi web **Sistem Informasi Penjualan dan Pemesanan Perhiasan Perak Toko Eropa Silver** yang dibangun menggunakan **React**, **Vite**, dan **Tailwind CSS**. Proyek ini menghadirkan etalase katalog perhiasan perak 925, kalkulator & layanan **Potong Perhiasan (Potong Rantai per Gram)**, serta dashboard terpisah untuk **Pelanggan**, **Kasir**, dan **Owner**.
+Aplikasi web **Sistem Informasi Penjualan dan Pemesanan Perhiasan Perak Toko Eropa Silver** yang dibangun menggunakan **React**, **Vite**, dan **Tailwind CSS**. Proyek ini menghadirkan etalase katalog perhiasan perak, kalkulator & layanan **Potong Perhiasan (Potong Rantai per Gram)**, serta dashboard terpisah untuk **Pelanggan**, **Kasir**, dan **Owner**.
 
 ---
 
@@ -15,7 +15,7 @@ Aplikasi web **Sistem Informasi Penjualan dan Pemesanan Perhiasan Perak Toko Ero
 ## Fitur Utama
 
 ### 1. Etalase Publik (`/`)
-- Menampilkan katalog **17 model perhiasan perak 925** dengan foto produk asli.
+- Menampilkan katalog **17 model perhiasan perak** dengan foto produk asli.
 - Filter berdasarkan kategori (`Kalung`, `Gelang`, `Anting`, `Cincin`, `Liontin`) dan pencarian model/SKU.
 - Penanda khusus **`Bisa Dipotong`** pada model rantai yang mendukung layanan pemotongan per gram.
 - Modal detail produk dengan **kalkulator potong rantai** interaktif untuk menghitung perkiraan berat akhir dan harga sebelum masuk keranjang.
