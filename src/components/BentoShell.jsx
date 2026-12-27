@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bell, LogOut, Menu, RotateCcw, Search, ShoppingBag, Store, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { formatMonthYearId } from '../utils/dateUtils';
 
 export default function BentoShell({
   roleLabel,
@@ -185,7 +186,7 @@ export default function BentoShell({
               )}
 
               <span className="hidden rounded-full border border-[#2E2A40] bg-[#1D1B27] px-3.5 py-2 text-xs font-semibold text-[#D4D7DF] sm:inline-flex">
-                Nov 2026
+                {formatMonthYearId()}
               </span>
 
               <button

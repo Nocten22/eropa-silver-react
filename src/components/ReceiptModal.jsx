@@ -40,7 +40,10 @@ export default function ReceiptModal({ order, onClose }) {
               </div>
               <div>
                 <span className="text-gray-500">Metode Bayar</span>
-                <p className="font-semibold text-gray-800">{order.paymentMethod || 'Transfer Bank'}</p>
+                <p className="font-semibold text-gray-800">
+                  {order.paymentMethod || 'Transfer Bank'}
+                  {order.channel === 'walk-in' ? ' (Walk-in POS)' : ' (Online)'}
+                </p>
               </div>
               <div className="text-right">
                 <span className="text-gray-500">Status</span>
@@ -84,6 +87,11 @@ export default function ReceiptModal({ order, onClose }) {
                 <span>TOTAL TAGIHAN</span>
                 <span>{formatRupiah(order.totalAmount)}</span>
               </div>
+              {order.status === 'Menunggu Hitung Ulang' && (
+                <p className="mt-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-[11px] font-medium text-sky-900">
+                  Nominal di atas adalah estimasi awal. Pembayaran dapat dilakukan setelah kasir memotong rantai dan menghitung ulang berat akhir.
+                </p>
+              )}
             </div>
           </div>
         </div>

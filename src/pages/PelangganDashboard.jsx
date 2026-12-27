@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { calculateCutPrice, formatGram, formatRupiah } from '../data/seedData';
+import { formatMonthYearId } from '../utils/dateUtils';
 import BentoShell from '../components/BentoShell';
 import KpiMiniCard from '../components/KpiMiniCard';
 import ProductCard from '../components/ProductCard';
@@ -87,6 +88,7 @@ export default function PelangganDashboard() {
   const activePotongOrder =
     myPotongOrders.find((p) => p.orderNo === selectedPotongNo) || myPotongOrders[0] || null;
 
+  const recalculatingOrders = myOrders.filter((o) => o.status === 'Menunggu Hitung Ulang');
   const unpaidOrders = myOrders.filter((o) => o.status === 'Menunggu Bayar');
   const pendingVerifyOrders = myOrders.filter((o) => o.status === 'Menunggu Verifikasi');
   const completedOrders = myOrders.filter((o) => o.status === 'Selesai');
@@ -290,6 +292,11 @@ export default function PelangganDashboard() {
                         Harga Ulang: {formatRupiah(activePotongOrder.finalPrice)} (Ditangani{' '}
                         {activePotongOrder.handledBy})
                       </p>
+                      {activePotongOrder.invoiceNo && (
+                        <p className="text-[11px] font-semibold text-[#CE93D8]">
+                          Terhubung ke Nota {activePotongOrder.invoiceNo}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -337,17 +344,17 @@ export default function PelangganDashboard() {
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-bold text-[#F8F7FC]">Tagihan Menunggu Tindakan</h2>
                 <span className="rounded-full bg-[#252233] px-2.5 py-1 text-[11px] font-semibold text-[#CE93D8]">
-                  Nov 2026
+                  {formatMonthYearId()}
                 </span>
               </div>
 
               <div className="flex flex-col gap-2.5">
-                {unpaidOrders.length === 0 && pendingVerifyOrders.length === 0 ? (
+                {unpaidOrders.length === 0 && pendingVerifyOrders.length === 0 && recalculatingOrders.length === 0 ? (
                   <div className="rounded-xl border border-[#2E2A40] bg-[#252233] p-4 text-xs text-[#A7A0BA]">
                     Semua tagihan Anda sudah lunas dan terverifikasi.
                   </div>
                 ) : (
-                  [...unpaidOrders, ...pendingVerifyOrders].slice(0, 2).map((ord) => (
+                  [...unpaidOrders, ...recalculatingOrders, ...pendingVerifyOrders].slice(0, 2).map((ord) => (
                     <div
                       key={ord.invoiceNo}
                       className="flex items-center justify-between gap-3 rounded-xl border border-[#352F4D] bg-[#252233] p-3"
@@ -368,6 +375,10 @@ export default function PelangganDashboard() {
                         >
                           Bayar
                         </button>
+                      ) : ord.status === 'Menunggu Hitung Ulang' ? (
+                        <span className="shrink-0 rounded-full bg-sky-500/15 px-2.5 py-1 text-[10px] font-bold text-sky-300">
+                          Hitung Ulang
+                        </span>
                       ) : (
                         <span className="shrink-0 rounded-full bg-[#6A1B9A]/40 px-2.5 py-1 text-[10px] font-bold text-[#E1BEE7]">
                           Verifikasi
@@ -465,7 +476,9 @@ export default function PelangganDashboard() {
                             ? 'bg-emerald-500/15 text-[#34D399]'
                             : order.status === 'Menunggu Verifikasi'
                               ? 'bg-[#8E24AA]/30 text-[#E1BEE7]'
-                              : 'bg-amber-500/15 text-[#FBBF24]'
+                              : order.status === 'Menunggu Hitung Ulang'
+                                ? 'bg-sky-500/15 text-sky-300'
+                                : 'bg-amber-500/15 text-[#FBBF24]'
                         }`}
                       >
                         {order.status}
@@ -671,7 +684,9 @@ export default function PelangganDashboard() {
                             ? 'bg-emerald-500/15 text-[#34D399]'
                             : order.status === 'Menunggu Verifikasi'
                               ? 'bg-[#8E24AA]/30 text-[#E1BEE7]'
-                              : 'bg-amber-500/15 text-[#FBBF24]'
+                              : order.status === 'Menunggu Hitung Ulang'
+                                ? 'bg-sky-500/15 text-sky-300'
+                                : 'bg-amber-500/15 text-[#FBBF24]'
                         }`}
                       >
                         {order.status}
