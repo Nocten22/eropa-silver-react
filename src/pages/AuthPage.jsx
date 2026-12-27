@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, KeyRound, ShieldCheck, UserCheck } from 'lucide-react';
+import { ArrowLeft, ShieldCheck, UserCheck } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 
 export default function AuthPage({ defaultMode = 'login' }) {
@@ -57,13 +57,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
   };
 
   return (
-    <div
-      className="flex min-h-screen flex-col justify-between p-4 sm:p-8"
-      style={{
-        background:
-          'radial-gradient(circle at 50% 35%, #8E24AA 0%, #4A0E78 55%, #2A0448 100%)',
-      }}
-    >
+    <div className="flex min-h-screen flex-col justify-between bg-[#210930] p-4 sm:p-8">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between pb-4">
         <Link
           to="/"
@@ -108,16 +102,16 @@ export default function AuthPage({ defaultMode = 'login' }) {
                 </span>
               </div>
 
-              <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-white">
+              <h1 className="font-serif text-4xl font-semibold leading-tight text-white">
                 {mode === 'register'
-                  ? 'Mulai Perjalanan Perak Elegan Anda'
-                  : 'Selamat Datang Kembali di Eropa Silver'}
+                  ? 'Pesan perak 925 dan pantau potong rantai.'
+                  : 'Masuk ke akun Eropa Silver Anda.'}
               </h1>
 
-              <p className="text-sm leading-relaxed text-[#F3E5F5]">
+              <p className="text-sm leading-relaxed text-[#E9DCF0]">
                 {mode === 'register'
-                  ? 'Temukan koleksi perhiasan perak 925 siap pakai serta layanan potong rantai per gram yang dihitung ulang transparan oleh kasir.'
-                  : 'Masuk untuk menjelajahi katalog, memantau status potong rantai, atau mengelola operasional kasir dan laporan toko.'}
+                  ? 'Daftar member untuk memesan perhiasan perak 925 siap pakai, mengajukan potong rantai per gram, dan melihat nota transaksi.'
+                  : 'Pantau status potong rantai, unggah bukti transfer, atau buka meja kasir dan laporan penjualan toko.'}
               </p>
             </div>
           </div>
@@ -288,35 +282,6 @@ export default function AuthPage({ defaultMode = 'login' }) {
                   </div>
                 </form>
               )}
-
-              <div className="flex items-center gap-3">
-                <div className="h-px flex-1 bg-[#E5E1EE]" />
-                <span className="text-[11px] font-bold text-[#948CA6]">ATAU</span>
-                <div className="h-px flex-1 bg-[#E5E1EE]" />
-              </div>
-
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    notify('Masuk Cepat', 'Gunakan akun member atau pilihan cepat di atas untuk simulasi.', 'info')
-                  }
-                  className="flex items-center justify-center gap-2 rounded-xl border border-[#E5E1EE] bg-white py-2.5 text-xs font-semibold text-[#181424] transition hover:bg-[#F7F6FA]"
-                >
-                  <KeyRound className="h-3.5 w-3.5 text-[#6A1B9A]" />
-                  <span>Akun Google</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    notify('Masuk Cepat', 'Gunakan akun member atau pilihan cepat di atas untuk simulasi.', 'info')
-                  }
-                  className="flex items-center justify-center gap-2 rounded-xl bg-[#111116] py-2.5 text-xs font-semibold text-white transition hover:bg-[#252233]"
-                >
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#CE93D8]" />
-                  <span>Akun Apple</span>
-                </button>
-              </div>
 
               <p className="text-center text-xs text-[#6B657E]">
                 {mode === 'register' ? 'Sudah punya akun member? ' : 'Belum punya akun member? '}
