@@ -243,6 +243,12 @@ export default function KasirDashboard() {
   const getDraftCut = (po) =>
     cutDrafts[po.orderNo] !== undefined ? cutDrafts[po.orderNo] : String(po.cutWeight);
 
+  const isPotongInvoiceLocked = (po) => {
+    if (!po.invoiceNo) return false;
+    const linked = data.orders.find((o) => o.invoiceNo === po.invoiceNo);
+    return Boolean(linked && (linked.status === 'Menunggu Verifikasi' || linked.status === 'Selesai'));
+  };
+
   const navGroups = [
     {
       title: 'UTAMA',
@@ -645,17 +651,20 @@ export default function KasirDashboard() {
                           type="number"
                           step="0.1"
                           min="0"
+                          disabled={isPotongInvoiceLocked(po)}
                           aria-label={`Potongan aktual ${po.orderNo}`}
                           value={getDraftCut(po)}
                           onChange={(e) =>
                             setCutDrafts((prev) => ({ ...prev, [po.orderNo]: e.target.value }))
                           }
-                          className="w-16 rounded-lg border border-[#352F4D] bg-[#16151E] px-2 py-1.5 text-right text-xs font-bold text-white outline-none"
+                          className="w-16 rounded-lg border border-[#352F4D] bg-[#16151E] px-2 py-1.5 text-right text-xs font-bold text-white outline-none disabled:opacity-45"
                         />
                         <button
                           type="button"
+                          disabled={isPotongInvoiceLocked(po)}
+                          title={isPotongInvoiceLocked(po) ? 'Nota sudah dibayar/diverifikasi' : 'Hitung ulang berat akhir'}
                           onClick={() => recalculatePotongOrder(po.orderNo, getDraftCut(po))}
-                          className="purple-love-gradient rounded-lg px-2.5 py-1.5 text-xs font-bold text-white"
+                          className="purple-love-gradient rounded-lg px-2.5 py-1.5 text-xs font-bold text-white disabled:opacity-40"
                         >
                           Hitung Ulang
                         </button>
@@ -1147,16 +1156,19 @@ export default function KasirDashboard() {
                           type="number"
                           step="0.1"
                           min="0"
+                          disabled={isPotongInvoiceLocked(po)}
                           value={getDraftCut(po)}
                           onChange={(e) =>
                             setCutDrafts((prev) => ({ ...prev, [po.orderNo]: e.target.value }))
                           }
-                          className="w-20 rounded-lg border border-[#352F4D] bg-[#16151E] px-2.5 py-1.5 text-right text-xs font-bold text-white outline-none"
+                          className="w-20 rounded-lg border border-[#352F4D] bg-[#16151E] px-2.5 py-1.5 text-right text-xs font-bold text-white outline-none disabled:opacity-45"
                         />
                         <button
                           type="button"
+                          disabled={isPotongInvoiceLocked(po)}
+                          title={isPotongInvoiceLocked(po) ? 'Nota sudah dibayar/diverifikasi' : 'Hitung ulang berat akhir'}
                           onClick={() => recalculatePotongOrder(po.orderNo, getDraftCut(po))}
-                          className="purple-love-gradient rounded-lg px-3 py-1.5 text-xs font-bold text-white"
+                          className="purple-love-gradient rounded-lg px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40"
                         >
                           Hitung Ulang
                         </button>
@@ -1224,7 +1236,7 @@ export default function KasirDashboard() {
                   className="max-h-56 w-full rounded-2xl border border-[#2E2A40] object-cover"
                 />
               )}
-              {proofModalOrder.status !== 'Selesai' && (
+              {proofModalOrder.status !== 'Selesai' && proofModalOrder.status !== 'Menunggu Hitung Ulang' && (
                 <div className="flex gap-2.5">
                   <button
                     type="button"

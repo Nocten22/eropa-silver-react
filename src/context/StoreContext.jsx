@@ -16,6 +16,7 @@ import {
 } from '../data/seedData';
 import { getTodayIsoDate } from '../utils/dateUtils';
 import {
+  applyOrderVerification,
   applyPotongRecalculation,
   buildCheckoutResult,
   buildStandalonePotongResult,
@@ -366,17 +367,15 @@ export function StoreProvider({ children }) {
   };
 
   const verifyOrder = (invoiceNo, approved = true) => {
+    const res = applyOrderVerification({ orders: data.orders, invoiceNo, approved });
+    if (!res.ok) {
+      notify('Verifikasi Ditolak', res.message, 'warning');
+      return;
+    }
+
     setData((prev) => ({
       ...prev,
-      orders: prev.orders.map((ord) =>
-        ord.invoiceNo === invoiceNo
-          ? {
-              ...ord,
-              status: approved ? 'Selesai' : 'Menunggu Bayar',
-              paymentProof: approved ? ord.paymentProof || 'verifikasi_kasir.jpg' : null,
-            }
-          : ord
-      ),
+      orders: res.orders,
     }));
     notify(
       approved ? 'Pembayaran Disetujui' : 'Bukti Ditolak',

@@ -66,7 +66,7 @@ export function normalizeStoreData(rawData, fallbackDate) {
     ? rawData.potongOrders.map((po) => ({
         ...po,
         invoiceNo: po.invoiceNo || null,
-        itemIndex: typeof po.itemIndex === 'number' ? po.itemIndex : 0,
+        itemIndex: typeof po.itemIndex === 'number' ? po.itemIndex : null,
         qty: Number(po.qty || 1),
         recalculated:
           typeof po.recalculated === 'boolean' ? po.recalculated : Number(po.stageIndex || 0) >= 2,
@@ -253,7 +253,8 @@ export function buildStandalonePotongResult({
   }
 
   const cutNum = parseFloat(String(cutWeight).replace(',', '.')) || 0;
-  if (cutNum <= 0 || product.weight - cutNum < 0.5) {
+  const remainingWeight = Math.round((product.weight - cutNum) * 100) / 100;
+  if (cutNum <= 0 || remainingWeight < 0.5) {
     return {
       ok: false,
       message: `Berat yang dipotong harus lebih dari 0 gr dan menyisakan minimal 0,50 gr dari berat awal ${formatGram(product.weight)}.`,
@@ -348,8 +349,19 @@ export function applyPotongRecalculation({ orders, potongOrders, orderNo, actual
     return { ok: false, message: `Pesanan potong ${orderNo} tidak ditemukan.` };
   }
 
+  if (target.invoiceNo) {
+    const linked = orders.find((o) => o.invoiceNo === target.invoiceNo);
+    if (linked && (linked.status === 'Menunggu Verifikasi' || linked.status === 'Selesai')) {
+      return {
+        ok: false,
+        message: `Nota ${linked.invoiceNo} berstatus ${linked.status} sehingga harga tidak dapat diubah lagi.`,
+      };
+    }
+  }
+
   const cutNum = Math.max(0, parseFloat(String(actualCutWeight).replace(',', '.')) || 0);
-  if (target.initialWeight - cutNum < 0.5) {
+  const remainingWeight = Math.round((target.initialWeight - cutNum) * 100) / 100;
+  if (remainingWeight < 0.5) {
     return {
       ok: false,
       message: `Sisa berat akhir setelah dipotong minimal 0,50 gr dari berat awal ${formatGram(target.initialWeight)}.`,
@@ -378,10 +390,13 @@ export function applyPotongRecalculation({ orders, potongOrders, orderNo, actual
   const nextOrders = orders.map((ord) => {
     if (!target.invoiceNo || ord.invoiceNo !== target.invoiceNo) return ord;
 
+    const hasExactIndexMatch =
+      typeof target.itemIndex === 'number' &&
+      (ord.items || [])[target.itemIndex]?.sku === target.sku;
     let matched = false;
     const nextItems = (ord.items || []).map((item, idx) => {
-      const matchByIndex = typeof target.itemIndex === 'number' && idx === target.itemIndex && item.sku === target.sku;
-      const matchBySku = !matched && typeof target.itemIndex !== 'number' && item.sku === target.sku;
+      const matchByIndex = hasExactIndexMatch && idx === target.itemIndex;
+      const matchBySku = !hasExactIndexMatch && !matched && item.sku === target.sku;
       if (!matchByIndex && !matchBySku) return item;
       matched = true;
       return {
@@ -461,7 +476,8 @@ export function buildWalkInOrderResult({
     const cutNum = prod.bisaDipotong
       ? Math.max(0, parseFloat(String(row.cutWeight || 0).replace(',', '.')) || 0)
       : 0;
-    if (cutNum > 0 && prod.weight - cutNum < 0.5) {
+    const remainingWeight = Math.round((prod.weight - cutNum) * 100) / 100;
+    if (cutNum > 0 && remainingWeight < 0.5) {
       return {
         ok: false,
         message: `Potongan ${prod.model} terlalu besar; sisa minimal 0,50 gr.`,
@@ -520,5 +536,33 @@ export function buildWalkInOrderResult({
     catalog: deductCatalogStock(catalog, purchasedBySku),
     orders: [newOrder, ...orders],
     order: newOrder,
+  };
+}
+
+export function applyOrderVerification({ orders, invoiceNo, approved = true }) {
+  const target = (orders || []).find((o) => o.invoiceNo === invoiceNo);
+  if (!target) {
+    return { ok: false, message: `Nota ${invoiceNo} tidak ditemukan.` };
+  }
+  if (target.status === 'Menunggu Hitung Ulang') {
+    return {
+      ok: false,
+      message: `Nota ${invoiceNo} masih menunggu hitung ulang potong rantai sebelum verifikasi pembayaran.`,
+    };
+  }
+
+  const nextOrders = orders.map((ord) =>
+    ord.invoiceNo === invoiceNo
+      ? {
+          ...ord,
+          status: approved ? 'Selesai' : 'Menunggu Bayar',
+          paymentProof: approved ? ord.paymentProof || 'verifikasi_kasir.jpg' : null,
+        }
+      : ord
+  );
+
+  return {
+    ok: true,
+    orders: nextOrders,
   };
 }

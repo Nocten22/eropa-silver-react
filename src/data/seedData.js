@@ -375,7 +375,8 @@ export function calculateCutPrice(initialWeightGr, cutWeightGr, ratePerGram) {
   const initW = Math.round((parseFloat(String(initialWeightGr).replace(',', '.')) || 0) * 100) / 100;
   const rawCut = Math.max(0, Math.round((parseFloat(String(cutWeightGr).replace(',', '.')) || 0) * 100) / 100);
   const maxAllowedCut = Math.max(0, Math.round((initW - 0.5) * 100) / 100);
-  const isValidCut = rawCut === 0 || (rawCut > 0 && initW - rawCut >= 0.5);
+  const remaining = Math.round((initW - rawCut) * 100) / 100;
+  const isValidCut = rawCut === 0 || (rawCut > 0 && remaining >= 0.5);
   const safeCut = Math.min(rawCut, maxAllowedCut);
   const finalWeight = Math.round((initW - safeCut) * 100) / 100;
   const initCalc = calculateJewelryPrice(initW, ratePerGram);
