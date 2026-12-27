@@ -2,7 +2,7 @@ import React from 'react';
 import { Plus, Scissors } from 'lucide-react';
 import { formatGram, formatRupiah } from '../data/seedData';
 
-export default function ProductCard({ item, onAddCart, onPreview, variant = 'dark' }) {
+export default function ProductCard({ item, onAddCart, onPreview, variant = 'light' }) {
   const outOfStock = Number(item.stock) <= 0;
   const isLight = variant === 'light';
 

@@ -8,16 +8,16 @@ export default function ProductDetailModal({ item, onClose, onAddCart }) {
   const outOfStock = Number(item.stock) <= 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-2xl overflow-hidden rounded-3xl border border-[#2E2A40] bg-[#16151E] shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+      <div className="w-full max-w-2xl overflow-hidden rounded-3xl border border-[#E8E2D9] bg-white shadow-2xl">
         <div className="grid grid-cols-1 md:grid-cols-2">
-          <div className="relative h-72 bg-[#0F0E14] md:h-auto">
+          <div className="relative h-72 bg-[#F4F0EA] md:h-auto">
             <img
               src={item.photo}
               alt={`${item.category} ${item.model}`}
               className="h-full w-full object-cover"
             />
-            <span className="absolute top-4 left-4 rounded-full bg-[#16151E]/85 px-3 py-1 text-xs font-bold text-[#E1BEE7] backdrop-blur-sm">
+            <span className="absolute top-4 left-4 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-[#1C1821] shadow-xs backdrop-blur-xs">
               {item.sku}
             </span>
           </div>
@@ -26,33 +26,35 @@ export default function ProductDetailModal({ item, onClose, onAddCart }) {
             <div className="flex flex-col gap-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-xs font-bold tracking-wider text-[#CE93D8] uppercase">
+                  <span className="text-xs font-bold tracking-wider text-[#6E657A] uppercase">
                     Kategori {item.category}
                   </span>
-                  <h2 className="mt-1 text-xl font-extrabold text-white">{item.model}</h2>
+                  <h2 className="mt-1 font-serif text-2xl font-semibold text-[#1C1821]">
+                    {item.model}
+                  </h2>
                 </div>
                 <button
                   type="button"
                   onClick={onClose}
                   aria-label="Tutup detail"
-                  className="rounded-xl p-1.5 text-[#A7A0BA] transition hover:bg-[#252233] hover:text-white"
+                  className="rounded-xl p-1.5 text-[#8C8398] transition hover:bg-[#F4F0EA] hover:text-[#1C1821]"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
-              <div className="flex flex-col gap-2 rounded-2xl border border-[#2E2A40] bg-[#1D1B27] p-4 text-sm">
+              <div className="flex flex-col gap-2 rounded-2xl border border-[#E8E2D9] bg-[#FAF8F5] p-4 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#A7A0BA]">Berat Gramasi</span>
-                  <strong className="text-white">{formatGram(item.weight)}</strong>
+                  <span className="text-[#645D6E]">Berat Gramasi</span>
+                  <strong className="text-[#1C1821]">{formatGram(item.weight)}</strong>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#A7A0BA]">Tarif Dasar</span>
-                  <strong className="text-white">Rp {item.rate}.000 per gr</strong>
+                  <span className="text-[#645D6E]">Tarif Dasar</span>
+                  <strong className="text-[#1C1821]">Rp {item.rate}.000 per gr</strong>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#A7A0BA]">Ketersediaan Stok</span>
-                  <strong className={outOfStock ? 'text-[#F87171]' : 'text-[#34D399]'}>
+                  <span className="text-[#645D6E]">Ketersediaan Stok</span>
+                  <strong className={outOfStock ? 'text-red-600' : 'text-emerald-700'}>
                     {outOfStock ? 'Habis' : `${item.stock} pcs`}
                   </strong>
                 </div>
@@ -61,11 +63,11 @@ export default function ProductDetailModal({ item, onClose, onAddCart }) {
               <div
                 className={`flex items-start gap-2.5 rounded-2xl border p-3 text-xs ${
                   item.bisaDipotong
-                    ? 'border-[#AB47BC]/45 bg-[#4A0E78]/25 text-[#F3E5F5]'
-                    : 'border-[#2E2A40] bg-[#1D1B27] text-[#A7A0BA]'
+                    ? 'border-[#DECDE6] bg-[#FAF6FC] text-[#4A1259]'
+                    : 'border-[#E8E2D9] bg-[#FAF8F5] text-[#645D6E]'
                 }`}
               >
-                <Scissors className="mt-0.5 h-4 w-4 shrink-0 text-[#CE93D8]" />
+                <Scissors className="mt-0.5 h-4 w-4 shrink-0 text-[#4A1259]" />
                 <span>
                   {item.bisaDipotong
                     ? 'Model rantai ini dapat dipotong per gram jika kebesaran, dan kasir akan menghitung ulang harga sesuai berat akhir.'
@@ -73,23 +75,25 @@ export default function ProductDetailModal({ item, onClose, onAddCart }) {
                 </span>
               </div>
 
-              <div className="flex items-center gap-2 text-xs text-[#A7A0BA]">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-[#CE93D8]" />
+              <div className="flex items-center gap-2 text-xs text-[#645D6E]">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-[#4A1259]" />
                 <span>Perhiasan perak dengan kalkulasi harga transparan standar Eropa Silver.</span>
               </div>
             </div>
 
-            <div className="flex flex-col gap-3 border-t border-[#2E2A40] pt-4">
+            <div className="flex flex-col gap-3 border-t border-[#EFEAE2] pt-4">
               <div className="flex items-baseline justify-between">
-                <span className="text-xs text-[#A7A0BA]">Total Harga</span>
-                <span className="text-2xl font-extrabold text-[#E1BEE7]">{formatRupiah(item.price)}</span>
+                <span className="text-xs text-[#645D6E]">Total Harga</span>
+                <span className="text-2xl font-extrabold tabular-nums text-[#4A1259]">
+                  {formatRupiah(item.price)}
+                </span>
               </div>
 
               <div className="flex gap-2.5">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex-1 rounded-xl border border-[#2E2A40] bg-[#1D1B27] py-2.5 text-sm font-semibold text-[#F8F7FC] transition hover:bg-[#252233]"
+                  className="flex-1 rounded-xl border border-[#DFD8CE] bg-white py-2.5 text-sm font-semibold text-[#1C1821] transition hover:bg-[#FAF8F5]"
                 >
                   Tutup
                 </button>
@@ -100,7 +104,7 @@ export default function ProductDetailModal({ item, onClose, onAddCart }) {
                     onAddCart(item.sku);
                     onClose();
                   }}
-                  className="purple-love-gradient flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-40"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#4A1259] py-2.5 text-sm font-semibold text-white transition hover:bg-[#3A0D47] disabled:opacity-40"
                 >
                   <Plus className="h-4 w-4" />
                   <span>Tambah Keranjang</span>

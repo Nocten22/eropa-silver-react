@@ -40,22 +40,24 @@ export default function BentoShell({
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between gap-6">
       <div className="flex flex-col gap-6">
-        <Link to="/" className="flex items-center gap-3 rounded-xl p-1 transition hover:bg-[#1D1B27]">
+        <Link to="/" className="flex items-center gap-3 rounded-xl p-1 transition hover:bg-[#EAE4DC]">
           <img
             src="/images/logo/logo_64x64.png"
             alt="Eropa Silver"
-            className="h-10 w-10 rounded-xl bg-[#252233] p-1 object-contain"
+            className="h-10 w-10 rounded-xl border border-[#E4DDD3] bg-white p-1 object-contain"
           />
           <div className="min-w-0">
-            <p className="truncate text-sm font-extrabold tracking-wide text-[#F8F7FC]">Eropa Silver</p>
-            <p className="truncate text-xs font-medium text-[#CE93D8]">{roleLabel}</p>
+            <p className="truncate font-serif text-base font-bold tracking-wider text-[#1C1821]">
+              EROPA SILVER
+            </p>
+            <p className="truncate text-xs font-medium text-[#645D6E]">{roleLabel}</p>
           </div>
         </Link>
 
         <nav className="flex flex-col gap-5" aria-label="Navigasi Dashboard">
           {navGroups.map((grp) => (
-            <div key={grp.title} className="flex flex-col gap-1.5">
-              <span className="px-3 text-[10px] font-bold tracking-widest text-[#726B87] uppercase">
+            <div key={grp.title} className="flex flex-col gap-1">
+              <span className="px-3 text-[10px] font-bold tracking-widest text-[#8C8398] uppercase">
                 {grp.title}
               </span>
               {grp.items.map((item) => {
@@ -71,18 +73,24 @@ export default function BentoShell({
                     }}
                     className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm transition ${
                       isActive
-                        ? 'border border-[#3A3256] bg-[#242133] font-bold text-white shadow-sm'
-                        : 'border border-transparent font-medium text-[#A7A0BA] hover:bg-[#1D1B27] hover:text-[#F8F7FC]'
+                        ? 'border border-[#DECDE6] bg-white font-bold text-[#4A1259] shadow-xs'
+                        : 'border border-transparent font-medium text-[#5B5366] hover:bg-[#EAE4DC]/70 hover:text-[#1C1821]'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 truncate">
                       {Icon && (
-                        <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-[#CE93D8]' : 'text-[#726B87]'}`} />
+                        <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-[#4A1259]' : 'text-[#8C8398]'}`} />
                       )}
                       <span className="truncate">{item.label}</span>
                     </span>
                     {item.badge !== undefined && item.badge !== null && (
-                      <span className="rounded-full bg-[#6A1B9A]/40 px-2 py-0.5 text-[11px] font-bold text-[#E1BEE7]">
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                          isActive
+                            ? 'bg-[#4A1259] text-white'
+                            : 'bg-[#E8E2D9] text-[#4A4354]'
+                        }`}
+                      >
                         {item.badge}
                       </span>
                     )}
@@ -102,14 +110,14 @@ export default function BentoShell({
               onSideCta?.();
               setMobileOpen(false);
             }}
-            className="lavender-pill-gradient w-full rounded-xl px-4 py-3 text-center text-sm font-bold text-[#181424] shadow-lg transition hover:brightness-105"
+            className="w-full rounded-xl bg-[#4A1259] px-4 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-[#3A0D47]"
           >
             {sideCtaLabel}
           </button>
         )}
         <Link
           to="/"
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#2E2A40] bg-[#1D1B27] px-3 py-2 text-xs font-semibold text-[#A7A0BA] transition hover:border-[#AB47BC]/60 hover:text-white"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#DFD8CE] bg-white px-3 py-2 text-xs font-semibold text-[#5B5366] transition hover:border-[#4A1259] hover:text-[#1C1821]"
         >
           <Store className="h-3.5 w-3.5" />
           <span>Beranda Etalase</span>
@@ -119,23 +127,23 @@ export default function BentoShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#0F0E14] p-2 sm:p-4 lg:p-6">
-      <div className="mx-auto flex min-h-[calc(100vh-2rem)] max-w-[1440px] overflow-hidden rounded-3xl border border-[#2E2A40] bg-[#16151E] shadow-2xl">
+    <div className="min-h-screen bg-[#FAF8F5] p-2 sm:p-4 lg:p-6">
+      <div className="mx-auto flex min-h-[calc(100vh-2rem)] max-w-[1440px] overflow-hidden rounded-3xl border border-[#E8E2D9] bg-white shadow-sm">
         {/* Desktop Sidebar */}
-        <aside className="hidden w-64 shrink-0 border-r border-[#262336] bg-[#13121A] p-4 lg:block">
+        <aside className="hidden w-64 shrink-0 border-r border-[#E8E2D9] bg-[#F4F0EA] p-4 lg:block">
           {sidebarContent}
         </aside>
 
         {/* Mobile Drawer */}
         {mobileOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden">
-            <div className="fixed inset-0 bg-black/70" onClick={() => setMobileOpen(false)} />
-            <aside className="relative z-10 flex w-72 flex-col border-r border-[#2E2A40] bg-[#13121A] p-5">
+            <div className="fixed inset-0 bg-black/40 backdrop-blur-xs" onClick={() => setMobileOpen(false)} />
+            <aside className="relative z-10 flex w-72 flex-col border-r border-[#E8E2D9] bg-[#F4F0EA] p-5">
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Tutup menu"
-                className="mb-3 self-end rounded-lg p-1.5 text-[#A7A0BA] hover:bg-[#252233] hover:text-white"
+                className="mb-3 self-end rounded-lg p-1.5 text-[#645D6E] hover:bg-[#EAE4DC] hover:text-[#1C1821]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -145,7 +153,7 @@ export default function BentoShell({
         )}
 
         {/* Main Workspace */}
-        <div className="flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6">
+        <div className="flex min-w-0 flex-1 flex-col gap-5 bg-[#FAF8F5]/60 p-4 sm:p-6">
           {/* Top Bar */}
           <header className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-[220px] flex-1 items-center gap-3">
@@ -153,19 +161,19 @@ export default function BentoShell({
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Buka navigasi"
-                className="rounded-xl border border-[#2E2A40] bg-[#1D1B27] p-2.5 text-[#F8F7FC] lg:hidden"
+                className="rounded-xl border border-[#DFD8CE] bg-white p-2.5 text-[#1C1821] lg:hidden"
               >
                 <Menu className="h-5 w-5" />
               </button>
 
-              <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-full border border-[#2E2A40] bg-[#1D1B27] px-4 py-2.5 focus-within:border-[#AB47BC]">
-                <Search className="h-4 w-4 shrink-0 text-[#726B87]" />
+              <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-[#DFD8CE] bg-white px-4 py-2.5 focus-within:border-[#4A1259]">
+                <Search className="h-4 w-4 shrink-0 text-[#8C8398]" />
                 <input
                   type="search"
                   value={searchValue}
                   onChange={(e) => onSearchChange?.(e.target.value)}
                   placeholder={searchPlaceholder || 'Cari data...'}
-                  className="w-full bg-transparent text-sm text-[#F8F7FC] placeholder-[#726B87] outline-none"
+                  className="w-full bg-transparent text-sm text-[#1C1821] placeholder-[#948CA0] outline-none"
                 />
               </div>
             </div>
@@ -175,17 +183,17 @@ export default function BentoShell({
                 <button
                   type="button"
                   onClick={onOpenCart}
-                  className="flex items-center gap-2 rounded-full border border-[#2E2A40] bg-[#1D1B27] px-3.5 py-2 text-xs font-semibold text-[#F8F7FC] transition hover:border-[#AB47BC]"
+                  className="flex items-center gap-2 rounded-xl border border-[#DFD8CE] bg-white px-3.5 py-2 text-xs font-semibold text-[#1C1821] transition hover:border-[#4A1259]"
                 >
-                  <ShoppingBag className="h-4 w-4 text-[#CE93D8]" />
+                  <ShoppingBag className="h-4 w-4 text-[#4A1259]" />
                   <span>Keranjang</span>
-                  <span className="rounded-full bg-[#8E24AA] px-2 py-0.5 text-[11px] font-bold text-white">
+                  <span className="rounded-full bg-[#4A1259] px-2 py-0.5 text-[11px] font-bold text-white">
                     {cartItemsCount}
                   </span>
                 </button>
               )}
 
-              <span className="hidden rounded-full border border-[#2E2A40] bg-[#1D1B27] px-3.5 py-2 text-xs font-semibold text-[#D4D7DF] sm:inline-flex">
+              <span className="hidden rounded-xl border border-[#E8E2D9] bg-white px-3.5 py-2 text-xs font-semibold text-[#5B5366] sm:inline-flex">
                 {formatMonthYearId()}
               </span>
 
@@ -193,7 +201,7 @@ export default function BentoShell({
                 type="button"
                 onClick={resetDemoData}
                 title="Reset data ke kondisi awal"
-                className="flex items-center gap-1.5 rounded-full border border-[#2E2A40] bg-[#1D1B27] px-3 py-2 text-xs font-semibold text-[#A7A0BA] transition hover:border-[#AB47BC] hover:text-white"
+                className="flex items-center gap-1.5 rounded-xl border border-[#DFD8CE] bg-white px-3 py-2 text-xs font-semibold text-[#645D6E] transition hover:border-[#4A1259] hover:text-[#1C1821]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Reset</span>
@@ -204,29 +212,29 @@ export default function BentoShell({
                   type="button"
                   onClick={onNotificationClick}
                   title="Antrean aktif"
-                  className="relative rounded-full border border-[#8E24AA]/60 bg-[#1D1B27] p-2.5 text-[#E1BEE7] transition hover:bg-[#252233]"
+                  className="relative rounded-xl border border-[#DFD8CE] bg-white p-2.5 text-[#4A1259] transition hover:border-[#4A1259]"
                 >
                   <Bell className="h-4 w-4" />
                   {notificationCount > 0 && (
-                    <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#AB47BC] px-1 text-[10px] font-bold text-white">
+                    <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#4A1259] px-1 text-[10px] font-bold text-white">
                       {notificationCount}
                     </span>
                   )}
                 </button>
               )}
 
-              <div className="flex items-center gap-2.5 rounded-full border border-[#AB47BC]/40 bg-[#242133] py-1.5 pr-3 pl-1.5">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#8E24AA] text-xs font-bold text-white">
+              <div className="flex items-center gap-2.5 rounded-xl border border-[#E4DDD3] bg-white py-1.5 pr-3 pl-1.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#4A1259] text-xs font-bold text-white">
                   {initials}
                 </span>
-                <span className="hidden text-xs font-semibold text-[#F8F7FC] sm:inline">
+                <span className="hidden text-xs font-semibold text-[#1C1821] sm:inline">
                   {session?.fullName}
                 </span>
                 <button
                   type="button"
                   onClick={handleLogout}
                   title="Keluar akun"
-                  className="rounded-full p-1 text-[#F87171] transition hover:bg-[#1D1B27]"
+                  className="rounded-lg p-1 text-red-600 transition hover:bg-red-50"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -235,9 +243,11 @@ export default function BentoShell({
           </header>
 
           {/* Greeting */}
-          <div className="flex flex-col gap-1">
-            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{greetingTitle}</h1>
-            <p className="text-sm font-medium text-[#A7A0BA] sm:text-base">{greetingSubtitle}</p>
+          <div className="flex flex-col gap-0.5">
+            <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#1C1821] sm:text-4xl">
+              {greetingTitle}
+            </h1>
+            <p className="text-sm text-[#645D6E]">{greetingSubtitle}</p>
           </div>
 
           {/* Content */}

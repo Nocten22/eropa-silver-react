@@ -6,22 +6,22 @@ export default function ReceiptModal({ order, onClose }) {
   if (!order) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-[#2E2A40] bg-[#16151E] shadow-2xl">
-        <div className="no-print flex items-center justify-between border-b border-[#2E2A40] px-6 py-4">
-          <h3 className="text-base font-bold text-white">Nota Transaksi Eropa Silver</h3>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+      <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-[#E8E2D9] bg-[#FAF8F5] shadow-2xl">
+        <div className="no-print flex items-center justify-between border-b border-[#E8E2D9] bg-white px-6 py-4">
+          <h3 className="font-serif text-lg font-semibold text-[#1C1821]">Nota Transaksi Eropa Silver</h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup nota"
-            className="rounded-xl p-1.5 text-[#A7A0BA] transition hover:bg-[#252233] hover:text-white"
+            className="rounded-xl p-1.5 text-[#8C8398] transition hover:bg-[#F4F0EA] hover:text-[#1C1821]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         <div className="p-6">
-          <div className="rounded-2xl bg-white p-6 text-[#181424] shadow-inner">
+          <div className="rounded-2xl border border-[#E8E2D9] bg-white p-6 text-[#181424] shadow-xs">
             <div className="flex flex-col items-center gap-1.5 border-b border-dashed border-gray-300 pb-4 text-center">
               <img src="/images/logo/logo_48x48.png" alt="Eropa Silver" className="h-11 w-11 object-contain" />
               <h4 className="text-base font-extrabold tracking-wide text-[#4A0E78]">TOKO EROPA SILVER</h4>
@@ -96,18 +96,18 @@ export default function ReceiptModal({ order, onClose }) {
           </div>
         </div>
 
-        <div className="no-print flex items-center justify-end gap-3 border-t border-[#2E2A40] px-6 py-4">
+        <div className="no-print flex items-center justify-end gap-3 border-t border-[#E8E2D9] bg-white px-6 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-[#2E2A40] bg-[#1D1B27] px-5 py-2 text-sm font-semibold text-white hover:bg-[#252233]"
+            className="rounded-xl border border-[#DFD8CE] bg-white px-5 py-2 text-sm font-semibold text-[#1C1821] hover:bg-[#FAF8F5]"
           >
             Tutup
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="purple-love-gradient flex items-center gap-2 rounded-xl px-5 py-2 text-sm font-bold text-white hover:brightness-110"
+            className="flex items-center gap-2 rounded-xl bg-[#4A1259] px-5 py-2 text-sm font-semibold text-white hover:bg-[#3A0D47]"
           >
             <Printer className="h-4 w-4" />
             <span>Cetak Nota</span>

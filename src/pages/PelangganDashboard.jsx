@@ -201,21 +201,21 @@ export default function PelangganDashboard() {
           {/* ROW 1: 3-Column Sapphire Bento */}
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
             {/* Left: Koleksi Perak */}
-            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#2E2A40] bg-[#1D1B27] p-5 xl:col-span-3">
+            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E8E2D9] bg-white p-5 xl:col-span-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-[#F8F7FC]">Koleksi Perak Anda</span>
+                <span className="text-sm font-semibold text-[#1C1821]">Koleksi Perak Anda</span>
                 <button
                   type="button"
                   onClick={() => setActiveNav('riwayat')}
-                  className="rounded-full bg-[#252233] px-3 py-1 text-[11px] font-medium text-[#A7A0BA] hover:text-white"
+                  className="rounded-full bg-[#FAF8F5] px-3 py-1 text-[11px] font-medium text-[#645D6E] hover:text-[#1C1821]"
                 >
                   Detail
                 </button>
               </div>
 
               <div>
-                <p className="text-3xl font-bold text-white">{formatGram(totalBoughtWeight)}</p>
-                <p className="mt-1 text-xs text-[#A7A0BA]">
+                <p className="text-3xl font-bold text-[#1C1821]">{formatGram(totalBoughtWeight)}</p>
+                <p className="mt-1 text-xs text-[#645D6E]">
                   Total perak dari {completedOrders.length} transaksi selesai
                 </p>
               </div>
@@ -224,7 +224,7 @@ export default function PelangganDashboard() {
                 <div className="flex flex-col gap-2">
                   <div className="flex h-9 w-full gap-1.5 overflow-hidden">
                     {categoryWeights.slice(0, 3).map((cw, idx) => {
-                      const colors = ['bg-[#8E24AA]', 'bg-[#BA68C8]', 'bg-[#E1BEE7]'];
+                      const colors = ['bg-[#4A1259]', 'bg-[#8E4B9E]', 'bg-[#D5B7DE]'];
                       return (
                         <div
                           key={cw.cat}
@@ -235,7 +235,7 @@ export default function PelangganDashboard() {
                       );
                     })}
                   </div>
-                  <div className="flex flex-wrap justify-between gap-2 text-[11px] font-semibold text-[#A7A0BA]">
+                  <div className="flex flex-wrap justify-between gap-2 text-[11px] font-semibold text-[#645D6E]">
                     {categoryWeights.slice(0, 3).map((cw) => (
                       <span key={cw.cat}>
                         {cw.pct}% {cw.cat.charAt(0) + cw.cat.slice(1).toLowerCase()}
@@ -244,7 +244,7 @@ export default function PelangganDashboard() {
                   </div>
                 </div>
               ) : (
-                <div className="rounded-xl border border-[#2E2A40] bg-[#252233] p-3 text-xs text-[#A7A0BA]">
+                <div className="rounded-xl border border-[#E8E2D9] bg-[#FAF8F5] p-3 text-xs text-[#645D6E]">
                   Belum ada koleksi selesai. Mulai belanja dari katalog siap pakai.
                 </div>
               )}
@@ -253,7 +253,7 @@ export default function PelangganDashboard() {
             {/* Center: Glowing Spotlight Pelacak Potong Perhiasan */}
             <div className="spotlight-glow-card flex flex-col justify-between gap-4 rounded-2xl p-5 xl:col-span-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#CE93D8] uppercase">
+                <span className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#4A1259] uppercase">
                   <Scissors className="h-3.5 w-3.5" />
                   <span>Pelacak Potong Perhiasan</span>
                 </span>
@@ -261,7 +261,7 @@ export default function PelangganDashboard() {
                   <select
                     value={activePotongOrder?.orderNo || ''}
                     onChange={(e) => setSelectedPotongNo(e.target.value)}
-                    className="rounded-full border border-[#3A3256] bg-[#16151E] px-3 py-1 text-xs font-semibold text-[#E1BEE7] outline-none"
+                    className="rounded-full border border-[#DECDE6] bg-[#FAF8F5] px-3 py-1 text-xs font-semibold text-[#4A1259] outline-none"
                   >
                     {myPotongOrders.map((po) => (
                       <option key={po.orderNo} value={po.orderNo}>
@@ -278,22 +278,22 @@ export default function PelangganDashboard() {
                     <img
                       src={activePotongOrder.photo || '/images/jewelry/glg-01.jpg'}
                       alt={activePotongOrder.modelName}
-                      className="h-24 w-24 shrink-0 rounded-2xl border border-[#2E2A40] object-cover"
+                      className="h-24 w-24 shrink-0 rounded-2xl border border-[#E8E2D9] object-cover"
                     />
                     <div className="flex flex-col gap-1">
-                      <h2 className="text-lg font-bold text-white">{activePotongOrder.modelName}</h2>
-                      <p className="text-xs text-[#A7A0BA]">
+                      <h2 className="text-lg font-bold text-[#1C1821]">{activePotongOrder.modelName}</h2>
+                      <p className="text-xs text-[#645D6E]">
                         Awal {formatGram(activePotongOrder.initialWeight)} | Dipotong{' '}
                         {formatGram(activePotongOrder.cutWeight)} | Akhir{' '}
-                        <strong className="text-[#34D399]">{formatGram(activePotongOrder.finalWeight)}</strong>
+                        <strong className="text-emerald-700">{formatGram(activePotongOrder.finalWeight)}</strong>
                       </p>
-                      <p className="text-xs text-[#A7A0BA]">{activePotongOrder.sizeNote}</p>
-                      <p className="text-xs font-semibold text-[#E1BEE7]">
+                      <p className="text-xs text-[#645D6E]">{activePotongOrder.sizeNote}</p>
+                      <p className="text-xs font-semibold text-[#4A1259]">
                         Harga Ulang: {formatRupiah(activePotongOrder.finalPrice)} (Ditangani{' '}
                         {activePotongOrder.handledBy})
                       </p>
                       {activePotongOrder.invoiceNo && (
-                        <p className="text-[11px] font-semibold text-[#CE93D8]">
+                        <p className="text-[11px] font-semibold text-[#4A1259]">
                           Terhubung ke Nota {activePotongOrder.invoiceNo}
                         </p>
                       )}
@@ -310,10 +310,10 @@ export default function PelangganDashboard() {
                           key={stageName}
                           className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold ${
                             isCurrent
-                              ? 'border-[#E1BEE7] bg-[#8E24AA] text-white'
+                              ? 'border-[#4A1259] bg-[#4A1259] text-white'
                               : isDone
-                                ? 'border-[#3A3256] bg-[#2A2540] text-[#E1BEE7]'
-                                : 'border-[#2E2A40] bg-[#16151E] text-[#726B87]'
+                                ? 'border-[#DECDE6] bg-[#F4ECF7] text-[#4A1259]'
+                                : 'border-[#E8E2D9] bg-[#FAF8F5] text-[#8C8398]'
                           }`}
                         >
                           <StIcon className="h-3.5 w-3.5 shrink-0" />
@@ -325,7 +325,7 @@ export default function PelangganDashboard() {
                 </>
               ) : (
                 <div className="flex flex-col items-start justify-center gap-3 py-4">
-                  <p className="text-sm text-[#A7A0BA]">
+                  <p className="text-sm text-[#645D6E]">
                     Belum ada pengajuan potong perhiasan rantai aktif.
                   </p>
                   <button
@@ -340,30 +340,30 @@ export default function PelangganDashboard() {
             </div>
 
             {/* Right: Tagihan & Jadwal Pembayaran */}
-            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#2E2A40] bg-[#1D1B27] p-5 xl:col-span-4">
+            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E8E2D9] bg-white p-5 xl:col-span-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-[#F8F7FC]">Tagihan Menunggu Tindakan</h2>
-                <span className="rounded-full bg-[#252233] px-2.5 py-1 text-[11px] font-semibold text-[#CE93D8]">
+                <h2 className="text-sm font-bold text-[#1C1821]">Tagihan Menunggu Tindakan</h2>
+                <span className="rounded-full bg-[#FAF8F5] px-2.5 py-1 text-[11px] font-semibold text-[#4A1259]">
                   {formatMonthYearId()}
                 </span>
               </div>
 
               <div className="flex flex-col gap-2.5">
                 {unpaidOrders.length === 0 && pendingVerifyOrders.length === 0 && recalculatingOrders.length === 0 ? (
-                  <div className="rounded-xl border border-[#2E2A40] bg-[#252233] p-4 text-xs text-[#A7A0BA]">
+                  <div className="rounded-xl border border-[#E8E2D9] bg-[#FAF8F5] p-4 text-xs text-[#645D6E]">
                     Semua tagihan Anda sudah lunas dan terverifikasi.
                   </div>
                 ) : (
                   [...unpaidOrders, ...recalculatingOrders, ...pendingVerifyOrders].slice(0, 2).map((ord) => (
                     <div
                       key={ord.invoiceNo}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-[#352F4D] bg-[#252233] p-3"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-[#DFD8CE] bg-[#FAF8F5] p-3"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-white">
+                        <p className="truncate text-xs font-bold text-[#1C1821]">
                           {ord.invoiceNo} ({ord.items[0]?.name})
                         </p>
-                        <p className="text-[11px] font-medium text-[#CE93D8]">
+                        <p className="text-[11px] font-medium text-[#4A1259]">
                           {ord.status} | {formatRupiah(ord.totalAmount)}
                         </p>
                       </div>
@@ -376,11 +376,11 @@ export default function PelangganDashboard() {
                           Bayar
                         </button>
                       ) : ord.status === 'Menunggu Hitung Ulang' ? (
-                        <span className="shrink-0 rounded-full bg-sky-500/15 px-2.5 py-1 text-[10px] font-bold text-sky-300">
+                        <span className="shrink-0 rounded-full bg-sky-50 px-2.5 py-1 text-[10px] font-bold text-sky-700">
                           Hitung Ulang
                         </span>
                       ) : (
-                        <span className="shrink-0 rounded-full bg-[#6A1B9A]/40 px-2.5 py-1 text-[10px] font-bold text-[#E1BEE7]">
+                        <span className="shrink-0 rounded-full bg-[#F4ECF7] px-2.5 py-1 text-[10px] font-bold text-[#4A1259]">
                           Verifikasi
                         </span>
                       )}
@@ -439,13 +439,13 @@ export default function PelangganDashboard() {
               />
             </div>
 
-            <div className="flex flex-col gap-3 rounded-2xl border border-[#2E2A40] bg-[#1D1B27] p-5 xl:col-span-7">
+            <div className="flex flex-col gap-3 rounded-2xl border border-[#E8E2D9] bg-white p-5 xl:col-span-7">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-white">Riwayat Transaksi dan Nota Terbaru</h2>
+                <h2 className="text-base font-bold text-[#1C1821]">Riwayat Transaksi dan Nota Terbaru</h2>
                 <button
                   type="button"
                   onClick={() => setActiveNav('riwayat')}
-                  className="text-xs font-semibold text-[#CE93D8] hover:underline"
+                  className="text-xs font-semibold text-[#4A1259] hover:underline"
                 >
                   Lihat semua
                 </button>
@@ -455,30 +455,30 @@ export default function PelangganDashboard() {
                 {myOrders.slice(0, 4).map((order) => (
                   <div
                     key={order.invoiceNo}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#252233] px-4 py-3"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FAF8F5] px-4 py-3"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-white">
+                      <p className="truncate text-sm font-bold text-[#1C1821]">
                         {order.items.map((i) => i.name).join(', ')}
                       </p>
-                      <p className="text-xs text-[#A7A0BA]">
+                      <p className="text-xs text-[#645D6E]">
                         {order.invoiceNo} | {order.date} | {formatGram(order.totalWeight)}
                       </p>
                     </div>
 
                     <div className="flex items-center gap-2.5">
-                      <span className="text-sm font-bold text-[#E1BEE7]">
+                      <span className="text-sm font-bold text-[#4A1259]">
                         {formatRupiah(order.totalAmount)}
                       </span>
                       <span
                         className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
                           order.status === 'Selesai'
-                            ? 'bg-emerald-500/15 text-[#34D399]'
+                            ? 'bg-emerald-50 text-emerald-700'
                             : order.status === 'Menunggu Verifikasi'
-                              ? 'bg-[#8E24AA]/30 text-[#E1BEE7]'
+                              ? 'bg-[#F4ECF7] text-[#4A1259]'
                               : order.status === 'Menunggu Hitung Ulang'
-                                ? 'bg-sky-500/15 text-sky-300'
-                                : 'bg-amber-500/15 text-[#FBBF24]'
+                                ? 'bg-sky-50 text-sky-700'
+                                : 'bg-amber-50 text-amber-700'
                         }`}
                       >
                         {order.status}
@@ -486,7 +486,7 @@ export default function PelangganDashboard() {
                       <button
                         type="button"
                         onClick={() => setReceiptOrder(order)}
-                        className="rounded-lg border border-[#352F4D] bg-[#1D1B27] px-2.5 py-1 text-xs font-semibold text-white hover:border-[#AB47BC]"
+                        className="rounded-lg border border-[#DFD8CE] bg-white px-2.5 py-1 text-xs font-semibold text-[#1C1821] hover:border-[#4A1259]"
                       >
                         Nota
                       </button>
@@ -500,11 +500,11 @@ export default function PelangganDashboard() {
       )}
 
       {activeNav === 'katalog' && (
-        <section className="flex flex-col gap-5 rounded-2xl border border-[#2E2A40] bg-[#1D1B27] p-5">
+        <section className="flex flex-col gap-5 rounded-2xl border border-[#E8E2D9] bg-white p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold text-white">Katalog Koleksi Siap Pakai</h2>
-              <p className="text-xs text-[#A7A0BA]">
+              <h2 className="text-lg font-bold text-[#1C1821]">Katalog Koleksi Siap Pakai</h2>
+              <p className="text-xs text-[#645D6E]">
                 Jelajahi 17 model perhiasan perak dengan foto asli dan tambahkan ke keranjang ({cartItemsCount} item)
               </p>
             </div>
@@ -515,7 +515,7 @@ export default function PelangganDashboard() {
                 className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
                   catFilter === 'ALL'
                     ? 'purple-love-gradient text-white'
-                    : 'border border-[#2E2A40] bg-[#16151E] text-[#A7A0BA]'
+                    : 'border border-[#E8E2D9] bg-[#FAF8F5] text-[#645D6E]'
                 }`}
               >
                 Semua ({data.catalog.length})
@@ -528,7 +528,7 @@ export default function PelangganDashboard() {
                   className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
                     catFilter === cat.id
                       ? 'purple-love-gradient text-white'
-                      : 'border border-[#2E2A40] bg-[#16151E] text-[#A7A0BA]'
+                      : 'border border-[#E8E2D9] bg-[#FAF8F5] text-[#645D6E]'
                   }`}
                 >
                   {cat.name} ({cat.modelCount})
@@ -551,15 +551,15 @@ export default function PelangganDashboard() {
       )}
 
       {activeNav === 'potong' && (
-        <section className="flex flex-col gap-5 rounded-2xl border border-[#2E2A40] bg-[#1D1B27] p-6">
+        <section className="flex flex-col gap-5 rounded-2xl border border-[#E8E2D9] bg-white p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold text-white">Pengajuan Potong Perhiasan (Model Rantai)</h2>
-              <p className="mt-1 text-xs text-[#A7A0BA]">
+              <h2 className="text-lg font-bold text-[#1C1821]">Pengajuan Potong Perhiasan (Model Rantai)</h2>
+              <p className="mt-1 text-xs text-[#645D6E]">
                 Pilih perhiasan yang kebesaran untuk dipotong berat gramnya dan dihitung ulang harganya oleh kasir
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#AB47BC]/45 bg-[#4A0E78]/35 px-3 py-1 text-[11px] font-bold text-[#E1BEE7]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DECDE6] bg-[#F4ECF7] px-3 py-1 text-[11px] font-bold text-[#4A1259]">
               <Info className="h-3.5 w-3.5" />
               <span>Hanya Kalung dan Gelang Model Rantai</span>
             </span>
@@ -568,11 +568,11 @@ export default function PelangganDashboard() {
           <form onSubmit={handleSubmitPotong} className="flex flex-col gap-4">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-[#CE93D8]">Pilih Perhiasan Rantai</label>
+                <label className="text-xs font-semibold text-[#4A1259]">Pilih Perhiasan Rantai</label>
                 <select
                   value={selectedCutProduct?.sku || ''}
                   onChange={(e) => setPtgSku(e.target.value)}
-                  className="rounded-xl border border-[#2E2A40] bg-[#16151E] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#AB47BC]"
+                  className="rounded-xl border border-[#E8E2D9] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#1C1821] outline-none focus:border-[#4A1259]"
                 >
                   {cuttableProducts.map((p) => (
                     <option key={p.sku} value={p.sku}>
@@ -583,7 +583,7 @@ export default function PelangganDashboard() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-[#CE93D8]">
+                <label className="text-xs font-semibold text-[#4A1259]">
                   Berat Dipotong (gr) — Maks {formatGram(ptgCalc?.maxAllowedCut || 0)}
                 </label>
                 <input
@@ -594,42 +594,42 @@ export default function PelangganDashboard() {
                   required
                   value={ptgCutWeight}
                   onChange={(e) => setPtgCutWeight(e.target.value)}
-                  className="rounded-xl border border-[#2E2A40] bg-[#16151E] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#AB47BC]"
+                  className="rounded-xl border border-[#E8E2D9] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#1C1821] outline-none focus:border-[#4A1259]"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-[#CE93D8]">Keterangan Ukuran Pemakai</label>
+                <label className="text-xs font-semibold text-[#4A1259]">Keterangan Ukuran Pemakai</label>
                 <input
                   type="text"
                   required
                   value={ptgSizeNote}
                   onChange={(e) => setPtgSizeNote(e.target.value)}
                   placeholder="Contoh: Lingkar tangan 16 cm"
-                  className="rounded-xl border border-[#2E2A40] bg-[#16151E] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#AB47BC]"
+                  className="rounded-xl border border-[#E8E2D9] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#1C1821] outline-none focus:border-[#4A1259]"
                 />
               </div>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-[#CE93D8]">Catatan untuk Kasir</label>
+              <label className="text-xs font-semibold text-[#4A1259]">Catatan untuk Kasir</label>
               <textarea
                 rows={2}
                 value={ptgNotes}
                 onChange={(e) => setPtgNotes(e.target.value)}
                 placeholder="Tuliskan bagian rantai yang ingin dipotong atau keterangan tambahan..."
-                className="rounded-xl border border-[#2E2A40] bg-[#16151E] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#AB47BC]"
+                className="rounded-xl border border-[#E8E2D9] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#1C1821] outline-none focus:border-[#4A1259]"
               />
             </div>
 
             {ptgCalc && (
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#AB47BC]/50 bg-[#252233] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#DECDE6] bg-[#FAF8F5] p-4">
                 <div className="flex flex-col gap-1">
-                  <p className="text-xs text-[#CE93D8]">
+                  <p className="text-xs text-[#4A1259]">
                     Berat Awal {formatGram(ptgCalc.initialWeight)} ({formatRupiah(ptgCalc.initialPrice)}) |
                     Dipotong {formatGram(ptgCalc.cutWeight)}
                   </p>
-                  <p className="text-xl font-extrabold text-white">
+                  <p className="text-xl font-extrabold text-[#1C1821]">
                     Berat Akhir {formatGram(ptgCalc.finalWeight)} = {formatRupiah(ptgCalc.finalPrice)}
                   </p>
                 </div>
@@ -647,12 +647,12 @@ export default function PelangganDashboard() {
       )}
 
       {activeNav === 'riwayat' && (
-        <section className="rounded-2xl border border-[#2E2A40] bg-[#1D1B27] p-5">
-          <h2 className="mb-4 text-lg font-bold text-white">Semua Riwayat Transaksi dan Tagihan</h2>
+        <section className="rounded-2xl border border-[#E8E2D9] bg-white p-5">
+          <h2 className="mb-4 text-lg font-bold text-[#1C1821]">Semua Riwayat Transaksi dan Tagihan</h2>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead>
-                <tr className="border-b border-[#2E2A40] text-xs font-bold text-[#A7A0BA] uppercase">
+                <tr className="border-b border-[#E8E2D9] text-xs font-bold text-[#645D6E] uppercase">
                   <th className="py-3 pr-3">No. Nota</th>
                   <th className="px-3 py-3">Produk Perhiasan</th>
                   <th className="px-3 py-3">Berat</th>
@@ -661,32 +661,32 @@ export default function PelangganDashboard() {
                   <th className="py-3 pl-3 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2E2A40]/70">
+              <tbody className="divide-y divide-[#EFEAE2]">
                 {myOrders.map((order) => (
                   <tr key={order.invoiceNo}>
                     <td className="py-3.5 pr-3">
-                      <p className="font-bold text-white">{order.invoiceNo}</p>
-                      <p className="text-xs text-[#A7A0BA]">{order.date}</p>
+                      <p className="font-bold text-[#1C1821]">{order.invoiceNo}</p>
+                      <p className="text-xs text-[#645D6E]">{order.date}</p>
                     </td>
-                    <td className="px-3 py-3.5 text-white">
+                    <td className="px-3 py-3.5 text-[#1C1821]">
                       {order.items.map((i) => i.name).join(', ')}
                     </td>
-                    <td className="px-3 py-3.5 font-semibold text-[#D4D7DF]">
+                    <td className="px-3 py-3.5 font-semibold text-[#4A4354]">
                       {formatGram(order.totalWeight)}
                     </td>
-                    <td className="px-3 py-3.5 font-bold text-[#E1BEE7]">
+                    <td className="px-3 py-3.5 font-bold text-[#4A1259]">
                       {formatRupiah(order.totalAmount)}
                     </td>
                     <td className="px-3 py-3.5">
                       <span
                         className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
                           order.status === 'Selesai'
-                            ? 'bg-emerald-500/15 text-[#34D399]'
+                            ? 'bg-emerald-50 text-emerald-700'
                             : order.status === 'Menunggu Verifikasi'
-                              ? 'bg-[#8E24AA]/30 text-[#E1BEE7]'
+                              ? 'bg-[#F4ECF7] text-[#4A1259]'
                               : order.status === 'Menunggu Hitung Ulang'
-                                ? 'bg-sky-500/15 text-sky-300'
-                                : 'bg-amber-500/15 text-[#FBBF24]'
+                                ? 'bg-sky-50 text-sky-700'
+                                : 'bg-amber-50 text-amber-700'
                         }`}
                       >
                         {order.status}
@@ -706,7 +706,7 @@ export default function PelangganDashboard() {
                         <button
                           type="button"
                           onClick={() => setReceiptOrder(order)}
-                          className="rounded-lg border border-[#2E2A40] bg-[#16151E] px-3 py-1.5 text-xs font-semibold text-white"
+                          className="rounded-lg border border-[#E8E2D9] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#1C1821]"
                         >
                           Nota
                         </button>
@@ -722,37 +722,37 @@ export default function PelangganDashboard() {
 
       {/* Modal Upload Bukti Pembayaran */}
       {payingOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-[#2E2A40] bg-[#16151E] shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#2E2A40] px-6 py-4">
-              <h3 className="text-base font-bold text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-[#E8E2D9] bg-[#FAF8F5] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E8E2D9] px-6 py-4">
+              <h3 className="text-base font-bold text-[#1C1821]">
                 Konfirmasi Pembayaran {payingOrder.invoiceNo}
               </h3>
               <button
                 type="button"
                 onClick={() => setPayingOrder(null)}
-                className="rounded-lg p-1 text-[#A7A0BA] hover:text-white"
+                className="rounded-lg p-1 text-[#645D6E] hover:text-[#1C1821]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
             <form onSubmit={handleSubmitPayment} className="flex flex-col gap-4 p-6">
-              <div className="rounded-2xl border border-[#AB47BC]/40 bg-[#1D1B27] p-4 text-xs">
-                <p className="text-[#A7A0BA]">
-                  Koleksi: <strong className="text-white">{payingOrder.items.map((i) => i.name).join(', ')}</strong>
+              <div className="rounded-2xl border border-[#DECDE6] bg-white p-4 text-xs">
+                <p className="text-[#645D6E]">
+                  Koleksi: <strong className="text-[#1C1821]">{payingOrder.items.map((i) => i.name).join(', ')}</strong>
                 </p>
-                <p className="mt-1 text-[#A7A0BA]">
+                <p className="mt-1 text-[#645D6E]">
                   Total Tagihan:{' '}
-                  <strong className="text-base text-[#E1BEE7]">{formatRupiah(payingOrder.totalAmount)}</strong>
+                  <strong className="text-base text-[#4A1259]">{formatRupiah(payingOrder.totalAmount)}</strong>
                 </p>
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-[#CE93D8]">Rekening Tujuan Eropa Silver</label>
+                <label className="text-xs font-semibold text-[#4A1259]">Rekening Tujuan Eropa Silver</label>
                 <select
                   value={payBank}
                   onChange={(e) => setPayBank(e.target.value)}
-                  className="rounded-xl border border-[#2E2A40] bg-[#1D1B27] px-3.5 py-2.5 text-sm text-white outline-none"
+                  className="rounded-xl border border-[#E8E2D9] bg-white px-3.5 py-2.5 text-sm text-[#1C1821] outline-none"
                 >
                   <option value="BCA 8820-1192-88 a.n Toko Eropa Silver">BCA 8820-1192-88 a.n Toko Eropa Silver</option>
                   <option value="Mandiri 131-00-998877-6 a.n Toko Eropa Silver">Mandiri 131-00-998877-6 a.n Toko Eropa Silver</option>
@@ -761,18 +761,18 @@ export default function PelangganDashboard() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-[#CE93D8]">Unggah Bukti Transfer</label>
+                <label className="text-xs font-semibold text-[#4A1259]">Unggah Bukti Transfer</label>
                 <input
                   type="file"
                   accept="image/*,.pdf"
                   onChange={handleFileChange}
-                  className="rounded-xl border border-[#2E2A40] bg-[#1D1B27] p-2 text-xs text-[#A7A0BA]"
+                  className="rounded-xl border border-[#E8E2D9] bg-white p-2 text-xs text-[#645D6E]"
                 />
                 {payPreview && (
                   <img
                     src={payPreview}
                     alt="Pratinjau bukti bayar"
-                    className="mt-2 h-32 w-full rounded-xl border border-[#2E2A40] object-cover"
+                    className="mt-2 h-32 w-full rounded-xl border border-[#E8E2D9] object-cover"
                   />
                 )}
               </div>
@@ -781,7 +781,7 @@ export default function PelangganDashboard() {
                 <button
                   type="button"
                   onClick={() => setPayingOrder(null)}
-                  className="rounded-xl border border-[#2E2A40] bg-[#1D1B27] px-4 py-2 text-xs font-semibold text-white"
+                  className="rounded-xl border border-[#E8E2D9] bg-white px-4 py-2 text-xs font-semibold text-[#1C1821]"
                 >
                   Batal
                 </button>

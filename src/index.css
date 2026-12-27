@@ -5,23 +5,23 @@
   --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
 
   --color-purple-950: #2A0448;
-  --color-purple-900: #4A0E78;
-  --color-purple-700: #6A1B9A;
-  --color-purple-600: #8E24AA;
-  --color-purple-500: #AB47BC;
-  --color-purple-400: #BA68C8;
-  --color-purple-300: #CE93D8;
-  --color-purple-200: #E1BEE7;
-  --color-purple-100: #F3E5F5;
+  --color-purple-900: #4A1259;
+  --color-purple-700: #5E1B70;
+  --color-purple-600: #76288C;
+  --color-purple-500: #9342A8;
+  --color-purple-400: #B56EC8;
+  --color-purple-300: #D5A8E2;
+  --color-purple-200: #EBD8F2;
+  --color-purple-100: #F4ECF7;
 
-  --color-obsidian-950: #0F0E14;
-  --color-obsidian-900: #13121A;
-  --color-obsidian-850: #16151E;
-  --color-obsidian-800: #1D1B27;
-  --color-obsidian-700: #252233;
-  --color-obsidian-600: #2E2A40;
+  --color-obsidian-950: #FAF8F5;
+  --color-obsidian-900: #F4F0EA;
+  --color-obsidian-850: #FFFFFF;
+  --color-obsidian-800: #FFFFFF;
+  --color-obsidian-700: #F4F0EA;
+  --color-obsidian-600: #E8E2D9;
 
-  --color-silver-300: #D4D7DF;
+  --color-silver-300: #5B5366;
 }
 
 @layer base {
@@ -31,27 +31,37 @@
   }
 
   body {
-    background-color: #0F0E14;
-    color: #F8F7FC;
+    background-color: #FAF8F5;
+    color: #1C1821;
   }
 }
 
 .purple-love-gradient {
-  background: linear-gradient(135deg, #6A1B9A 0%, #8E24AA 60%, #AB47BC 100%);
+  background: #4A1259;
+}
+
+.purple-love-gradient:hover {
+  background: #3A0D47;
 }
 
 .lavender-pill-gradient {
-  background: linear-gradient(135deg, #E1BEE7 0%, #CE93D8 45%, #BA68C8 100%);
+  background: #F4ECF7;
+  border: 1px solid #DECDE6;
+  color: #4A1259;
+}
+
+.lavender-pill-gradient:hover {
+  background: #EBDDF2;
 }
 
 .kpi-corner-glow {
-  background: radial-gradient(circle at 85% 85%, rgba(142, 36, 170, 0.22) 0%, rgba(29, 27, 39, 0) 65%), #1D1B27;
+  background: #FFFFFF;
 }
 
 .spotlight-glow-card {
-  background: radial-gradient(circle at 50% 35%, rgba(171, 71, 188, 0.24) 0%, rgba(29, 27, 39, 0.96) 72%), #1D1B27;
-  border: 1.5px solid rgba(206, 147, 216, 0.65);
-  box-shadow: 0 0 36px rgba(142, 36, 170, 0.2);
+  background: #FAF6FC;
+  border: 1px solid #DECDE6;
+  box-shadow: 0 2px 12px rgba(74, 18, 89, 0.05);
 }
 
 @media print {

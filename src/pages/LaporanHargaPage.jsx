@@ -22,18 +22,18 @@ export default function LaporanHargaPage() {
   const backPath = session?.role === 'kasir' ? '/kasir' : '/owner';
 
   return (
-    <div className="min-h-screen bg-[#0F0E14] text-gray-900">
-      <div className="no-print border-b border-[#2E2A40] bg-[#16151E] px-4 py-3 text-white sm:px-8">
+    <div className="min-h-screen bg-[#FAF8F5] text-gray-900">
+      <div className="no-print border-b border-[#E8E2D9] bg-white px-4 py-3 text-[#1C1821] sm:px-8">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link
               to={backPath}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#2E2A40] bg-[#1D1B27] px-3.5 py-2 text-xs font-semibold text-white hover:border-[#AB47BC]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD8CE] bg-white px-3.5 py-2 text-xs font-semibold text-[#1C1821] hover:border-[#4A1259]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Kembali ke Dashboard</span>
             </Link>
-            <span className="text-sm font-bold text-[#E1BEE7]">
+            <span className="text-sm font-bold text-[#4A1259]">
               Dokumen Resmi Daftar Harga Eropa Silver
             </span>
           </div>
@@ -42,15 +42,15 @@ export default function LaporanHargaPage() {
             <button
               type="button"
               onClick={() => exportCatalogExcel(refDate)}
-              className="flex items-center gap-1.5 rounded-xl border border-[#2E2A40] bg-[#1D1B27] px-4 py-2 text-xs font-semibold text-white hover:border-[#AB47BC]"
+              className="flex items-center gap-1.5 rounded-xl border border-[#DFD8CE] bg-white px-4 py-2 text-xs font-semibold text-[#1C1821] hover:border-[#4A1259]"
             >
-              <FileSpreadsheet className="h-4 w-4 text-[#CE93D8]" />
+              <FileSpreadsheet className="h-4 w-4 text-[#4A1259]" />
               <span>Unduh Excel (.xls)</span>
             </button>
             <button
               type="button"
               onClick={() => window.print()}
-              className="purple-love-gradient flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white"
+              className="flex items-center gap-1.5 rounded-xl bg-[#4A1259] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3A0D47]"
             >
               <Printer className="h-4 w-4" />
               <span>Cetak atau Simpan PDF</span>
@@ -59,7 +59,7 @@ export default function LaporanHargaPage() {
         </div>
       </div>
 
-      <main className="print-sheet mx-auto my-8 max-w-5xl rounded-2xl bg-white p-8 shadow-2xl sm:p-10">
+      <main className="print-sheet mx-auto my-8 max-w-5xl rounded-2xl border border-[#E8E2D9] bg-white p-8 shadow-sm sm:p-10">
         <header className="flex flex-wrap items-center gap-6 border-b-2 border-[#6A1B9A] pb-6">
           <img
             src="/images/logo/logo_128x128.png"
